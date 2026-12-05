@@ -92,9 +92,9 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 | `docs/03-decision-log.md` | Decisions with context and trade-offs | Draft done |
 | `docs/04-testing-strategy.md` | Test layers, tools, TDD workflow, test backlog | Draft done |
 | `docs/05-implementation-plan.md` | Phased checklist — **source of truth for progress** | Done (tick items as you go) |
-| `docs/prompts/` | Verbatim prompts per phase with one-line response descriptions | Phases 0–6 (backend) done |
-| `docs/06-ai-usage.md` | How AI tools were used, key prompts, build log (append per phase) | Started |
+| `docs/prompts/` | Verbatim prompts per phase with one-line response descriptions | Phases 0–11 done |
+| `docs/06-ai-usage.md` | How AI tools were used, key prompts, build log (append per phase) | Finalised (Phase 11) |
 
 ## Current status
 
-Progress is tracked **only** in [`docs/05-implementation-plan.md`](docs/05-implementation-plan.md) — find the first unticked item there. Also check `git log --oneline` for the latest commit.
+Phases 0–11 complete. Day-to-day: `npm run install:all` → configure `backend/.env` → `npm run migration:run` → `npm run seed` → **`npm run dev`** (API + web). Progress history remains in [`docs/05-implementation-plan.md`](docs/05-implementation-plan.md) and `git log --oneline`.

@@ -156,3 +156,8 @@ Lightweight architecture decision records. Each entry: **context → decision �
 - **Context**: Before Phase 8 we needed an agreed look-and-feel. Three UXMagic frames define Insights, Employees, and Employee Detail (ids `6b143739d2f810736683a5c3`, `…a5c7`, `…a5cb`).
 - **Decision**: Treat those frames as the visual source of truth. Implement with **Mantine** (not raw Tailwind from the export): tokens live in `frontend/src/theme.ts` (navy primary `#1F3A5F`, teal accent `#0F766E`, page bg `#F6F8FA`, light theme, Inter + JetBrains Mono, 8px radius). Layout is a left sidebar AppShell matching the frames. Decorative mock-only extras (Export report, Manage columns, fabricated QoQ deltas) stay out of scope unless the API supports them.
 - **Trade-offs**: Pixel-perfect Tailwind markup would be faster to paste but fights Mantine and our TDD plan. Theme mapping is “visually close,” not a 1:1 HTML port. MSW stays on **v2** for Vitest (MSW 3 + current jsdom/undici failed to boot workers on this toolchain).
+
+### D-26 — Root scripts with `concurrently` for one-command local run
+- **Context**: Reviewers need a single way to boot API + UI; packages stay independently runnable.
+- **Decision**: Root `package.json` adds `concurrently` and `npm run dev` (Nest `start:dev` + Vite). Companion scripts: `install:all`, `seed`, `migration:run`, `test`, `test:e2e`, `build`, `lint`. Backend and frontend keep their own `package.json`s (not a monorepo workspace).
+- **Trade-offs**: One more install at the root; avoids npm workspaces complexity for a two-package assessment repo.

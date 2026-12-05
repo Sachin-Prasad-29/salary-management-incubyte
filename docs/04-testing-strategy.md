@@ -148,7 +148,17 @@ A living list of behaviours to drive the implementation. Ticked off in [`05-impl
 - insights page renders summary cards, country table and job-title stats for a selected country
 - `formatMoney` formats amounts in the correct currency
 
-## 9. Running the tests (planned commands)
+## 9. Running the tests
+
+From the **repo root** (preferred for reviewers):
+
+| Command | Runs |
+|---|---|
+| `npm test` | Backend unit + frontend Vitest |
+| `npm run test:backend:e2e` | Nest/Supertest integration (needs `salary_management_test`) |
+| `npm run test:e2e` | Playwright (re-seeds; starts Nest + Vite if needed) |
+
+Package-local (same behaviour):
 
 | Command | Where | Runs |
 |---|---|---|
@@ -156,6 +166,6 @@ A living list of behaviours to drive the implementation. Ticked off in [`05-impl
 | `npm run test:e2e` | `backend/` | Integration tests (needs Postgres + `salary_management_test`) |
 | `npm run test:cov` | `backend/` | Unit tests with coverage |
 | `npm test` | `frontend/` | Component tests (Vitest) |
-| `npm run test:e2e` | `frontend/` | Playwright (needs backend running + seeded DB) |
+| `npm run test:e2e` | `frontend/` | Playwright |
 
 **Coverage**: reported, not chased. Aim for high coverage of services, DTOs, the seed generator and the insights queries; no target on wiring code.

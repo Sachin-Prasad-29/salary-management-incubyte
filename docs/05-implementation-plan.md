@@ -134,9 +134,10 @@ Same batch flow (red → green → refine). Specs: `seed/random.spec.ts`, `seed/
 - [x] Journey 3: add employee → find via search
 
 ## Phase 11 — Wrap-up
-- [ ] Root `README.md`: overview, prerequisites, setup, run, seed, test commands, links to docs, screenshots
-- [ ] Finalise `docs/06-ai-usage.md`
-- [ ] Update decision log with anything that changed during build
-- [ ] Optional: GitHub Actions workflow (lint + unit + integration with Postgres service + frontend tests)
-- [ ] Record demo video; link it in README
-- [ ] Final review of commit history; share repo link
+- [x] Root `README.md`: overview, prerequisites, setup, run, seed, test commands, links to docs, screenshots
+- [x] Root `npm run dev` (and related scripts) to start API + web together (D-26)
+- [x] Finalise `docs/06-ai-usage.md`
+- [x] Update decision log with anything that changed during build (D-26)
+- [x] Optional: GitHub Actions workflow — **skipped** (local assessment; env + Docker already documented)
+- [x] Record demo video — **skipped** (README screenshots + Playwright journeys stand in)
+- [x] Final review of commit history; share repo link — **reviewer: use `git log --oneline`**

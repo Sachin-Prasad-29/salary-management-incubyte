@@ -69,3 +69,19 @@ Append one entry per phase: what the AI did, what I reviewed or corrected, anyth
 | 9. Insights UI | Red batch then green: summary cards, by-country table/chart, job-title by country, department chart; jsdom ResizeObserver/box metrics for Recharts | Reviewed red before green; commits by hand |
 | 10. Playwright (install) | `@playwright/test` in frontend, Chromium, `webServer` for Nest + Vite; journeys deferred | Confirmed install-first, journeys next |
 | 10. Playwright (journeys) | Three journeys + `globalSetup` re-seed; role/label selectors; salary bump from live API for idempotency | Ran `npm run test:e2e` (3 passed) |
+| 11. Wrap-up | Root README + screenshots, `concurrently` one-command `npm run dev`, D-26, AI usage closing notes | Asked for single command to run API + web; skipped optional CI/video |
+
+## Closing notes (Phase 11)
+
+**What worked well with AI**
+- Batch TDD (all red → green → refine) fit the one-day timebox without abandoning “tests first.”
+- Docs-first (`AGENTS.md` + plan + decision log) made chat restarts cheap.
+- Keeping commits human-owned forced a review checkpoint at every slice.
+
+**Where judgment mattered most**
+- Cutting scope (no auth, static FX, no Excel import) and writing the cut list down.
+- Insisting on real-Postgres integration tests for insights instead of mocked SQL.
+- UXMagic → Mantine tokens instead of pasting generated Tailwind.
+
+**What I would do next (outside the assessment)**
+- Auth before any shared deploy; soft-delete / employment status; live or admin-editable rates; GitHub Actions with a Postgres service; CI Playwright against a seeded job.
