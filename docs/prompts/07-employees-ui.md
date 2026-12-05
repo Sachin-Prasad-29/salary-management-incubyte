@@ -13,3 +13,8 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > lets go with Batch 1 red
 
 → Wrote failing EmployeesPage + EmployeeForm specs (list/pagination, debounced filters, salary-sort gate, add flow + form validation/payload), extended fixtures/handlers/Notifications + matchMedia in test setup, stub EmployeeForm; confirmed red (10 failed Batch 1, 10 existing passed).
+
+**3.**
+> Batch reds look good, we can start batch one green.
+
+→ Implemented employees API client/hooks, EmployeeForm (create validation), EmployeesPage (list/filters/salary-sort gate/add modal) matching UXMagic styling; fixed MSW/Select/debounce test harness; 20/20 tests green and build clean.

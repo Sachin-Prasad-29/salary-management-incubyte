@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { metaFiltersFixture } from '../../test/fixtures';
@@ -12,6 +12,46 @@ const filterProps = {
   employmentTypes: metaFiltersFixture.employmentTypes,
 };
 
+async function selectOption(
+  user: ReturnType<typeof userEvent.setup>,
+  comboboxName: RegExp,
+  optionName: RegExp | string,
+) {
+  const combobox = screen.getByRole('combobox', { name: comboboxName });
+  await user.click(combobox);
+  await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
+
+  const dropdownId = combobox.getAttribute('aria-controls');
+  expect(dropdownId).toBeTruthy();
+  const dropdown = await waitFor(() => {
+    const node = document.getElementById(dropdownId!);
+    expect(node).toBeTruthy();
+    return node!;
+  });
+
+  const option = within(dropdown).getByRole('option', { name: optionName, hidden: true });
+  await user.click(option);
+}
+
+async function fillCreateFields(
+  user: ReturnType<typeof userEvent.setup>,
+  overrides: { email?: string; salary?: string } = {},
+) {
+  const form = within(screen.getByRole('form', { name: /employee form/i }));
+
+  await user.type(form.getByLabelText(/employee code/i), 'EMP-10001');
+  await user.type(form.getByLabelText(/full name/i), 'Jordan Lee');
+  await user.type(form.getByLabelText(/^email$/i), overrides.email ?? 'jordan.lee@acme.com');
+
+  await selectOption(user, /^job title$/i, 'Software Engineer');
+  await selectOption(user, /^department$/i, 'Engineering');
+  await selectOption(user, /^country$/i, /india/i);
+  await selectOption(user, /employment type/i, /full.?time/i);
+
+  await user.type(form.getByLabelText(/hire date/i), '2024-01-15');
+  await user.type(form.getByLabelText(/starting salary|salary/i), overrides.salary ?? '1500000');
+}
+
 describe('EmployeeForm', () => {
   it('shows validation messages and does not submit when required fields are empty', async () => {
     const user = userEvent.setup();
@@ -21,7 +61,7 @@ describe('EmployeeForm', () => {
 
     await user.click(screen.getByRole('button', { name: /add employee|save|submit/i }));
 
-    expect(await screen.findByText(/employee code is required|required/i)).toBeInTheDocument();
+    expect(await screen.findByText('Employee code is required')).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -30,21 +70,7 @@ describe('EmployeeForm', () => {
     const onSubmit = vi.fn();
 
     renderWithProviders(<EmployeeForm mode="create" onSubmit={onSubmit} {...filterProps} />);
-
-    await user.type(screen.getByLabelText(/employee code/i), 'EMP-10001');
-    await user.type(screen.getByLabelText(/full name/i), 'Jordan Lee');
-    await user.type(screen.getByLabelText(/^email$/i), 'not-an-email');
-    await user.click(screen.getByLabelText(/^job title$/i));
-    await user.click(await screen.findByRole('option', { name: 'Software Engineer' }));
-    await user.click(screen.getByLabelText(/^department$/i));
-    await user.click(await screen.findByRole('option', { name: 'Engineering' }));
-    await user.click(screen.getByLabelText(/^country$/i));
-    await user.click(await screen.findByRole('option', { name: /india/i }));
-    await user.click(screen.getByLabelText(/employment type/i));
-    await user.click(await screen.findByRole('option', { name: /full.?time/i }));
-    await user.type(screen.getByLabelText(/hire date/i), '2024-01-15');
-    await user.type(screen.getByLabelText(/starting salary|salary/i), '1500000');
-
+    await fillCreateFields(user, { email: 'not-an-email' });
     await user.click(screen.getByRole('button', { name: /add employee|save|submit/i }));
 
     expect(await screen.findByText(/invalid email|must be an email/i)).toBeInTheDocument();
@@ -56,21 +82,7 @@ describe('EmployeeForm', () => {
     const onSubmit = vi.fn();
 
     renderWithProviders(<EmployeeForm mode="create" onSubmit={onSubmit} {...filterProps} />);
-
-    await user.type(screen.getByLabelText(/employee code/i), 'EMP-10001');
-    await user.type(screen.getByLabelText(/full name/i), 'Jordan Lee');
-    await user.type(screen.getByLabelText(/^email$/i), 'jordan.lee@acme.com');
-    await user.click(screen.getByLabelText(/^job title$/i));
-    await user.click(await screen.findByRole('option', { name: 'Software Engineer' }));
-    await user.click(screen.getByLabelText(/^department$/i));
-    await user.click(await screen.findByRole('option', { name: 'Engineering' }));
-    await user.click(screen.getByLabelText(/^country$/i));
-    await user.click(await screen.findByRole('option', { name: /india/i }));
-    await user.click(screen.getByLabelText(/employment type/i));
-    await user.click(await screen.findByRole('option', { name: /full.?time/i }));
-    await user.type(screen.getByLabelText(/hire date/i), '2024-01-15');
-    await user.type(screen.getByLabelText(/starting salary|salary/i), '0');
-
+    await fillCreateFields(user, { salary: '0' });
     await user.click(screen.getByRole('button', { name: /add employee|save|submit/i }));
 
     expect(await screen.findByText(/salary must be|positive|greater than 0/i)).toBeInTheDocument();
@@ -82,21 +94,7 @@ describe('EmployeeForm', () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
 
     renderWithProviders(<EmployeeForm mode="create" onSubmit={onSubmit} {...filterProps} />);
-
-    await user.type(screen.getByLabelText(/employee code/i), 'EMP-10001');
-    await user.type(screen.getByLabelText(/full name/i), 'Jordan Lee');
-    await user.type(screen.getByLabelText(/^email$/i), 'jordan.lee@acme.com');
-    await user.click(screen.getByLabelText(/^job title$/i));
-    await user.click(await screen.findByRole('option', { name: 'Software Engineer' }));
-    await user.click(screen.getByLabelText(/^department$/i));
-    await user.click(await screen.findByRole('option', { name: 'Engineering' }));
-    await user.click(screen.getByLabelText(/^country$/i));
-    await user.click(await screen.findByRole('option', { name: /india/i }));
-    await user.click(screen.getByLabelText(/employment type/i));
-    await user.click(await screen.findByRole('option', { name: /full.?time/i }));
-    await user.type(screen.getByLabelText(/hire date/i), '2024-01-15');
-    await user.type(screen.getByLabelText(/starting salary|salary/i), '1500000');
-
+    await fillCreateFields(user);
     await user.click(screen.getByRole('button', { name: /add employee|save|submit/i }));
 
     await waitFor(() => {

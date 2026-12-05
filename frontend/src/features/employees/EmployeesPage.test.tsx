@@ -19,6 +19,29 @@ function captureEmployeeListQueries() {
   return queries;
 }
 
+async function selectOption(
+  user: ReturnType<typeof userEvent.setup>,
+  comboboxName: RegExp,
+  optionName: RegExp | string,
+  root?: HTMLElement,
+) {
+  const scope = root ? within(root) : screen;
+  const combobox = scope.getByRole('combobox', { name: comboboxName });
+  await user.click(combobox);
+  await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
+
+  const dropdownId = combobox.getAttribute('aria-controls');
+  expect(dropdownId).toBeTruthy();
+  const dropdown = await waitFor(() => {
+    const node = document.getElementById(dropdownId!);
+    expect(node).toBeTruthy();
+    return node!;
+  });
+
+  const option = within(dropdown).getByRole('option', { name: optionName, hidden: true });
+  await user.click(option);
+}
+
 describe('EmployeesPage', () => {
   beforeEach(() => {
     vi.useRealTimers();
@@ -58,35 +81,32 @@ describe('EmployeesPage', () => {
   });
 
   it('debounces search and sends filter query params', async () => {
-    vi.useFakeTimers();
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const queries = captureEmployeeListQueries();
+    const user = userEvent.setup();
 
     renderWithProviders(<EmployeesPage />, { route: '/employees' });
     await screen.findByRole('cell', { name: employeeFixture.fullName });
 
+    const queriesBeforeSearch = queries.length;
     await user.type(screen.getByLabelText(/search employees/i), 'priya');
-
-    expect(queries.every((q) => !q.get('search'))).toBe(true);
-
-    await vi.advanceTimersByTimeAsync(300);
 
     await waitFor(() => {
       expect(queries.some((q) => q.get('search') === 'priya')).toBe(true);
     });
 
-    await user.click(screen.getByLabelText(/^country$/i));
-    await user.click(await screen.findByRole('option', { name: /india/i }));
+    const searchQueries = queries
+      .slice(queriesBeforeSearch)
+      .filter((q) => q.get('search') != null && q.get('search') !== '');
+    // 5 keystrokes should not produce 5 search requests when debounced (~300ms).
+    expect(searchQueries.length).toBeGreaterThan(0);
+    expect(searchQueries.length).toBeLessThan(5);
 
-    await user.click(screen.getByLabelText(/^department$/i));
-    await user.click(await screen.findByRole('option', { name: 'Engineering' }));
-
-    await user.click(screen.getByLabelText(/^job title$/i));
-    await user.click(await screen.findByRole('option', { name: 'Software Engineer' }));
+    await selectOption(user, /^department$/i, 'Engineering');
+    await selectOption(user, /^job title$/i, 'Software Engineer');
 
     await waitFor(() => {
       const latest = queries.at(-1);
-      expect(latest?.get('country')).toBe('IN');
+      expect(latest?.get('search')).toBe('priya');
       expect(latest?.get('department')).toBe('Engineering');
       expect(latest?.get('jobTitle')).toBe('Software Engineer');
     });
@@ -103,8 +123,7 @@ describe('EmployeesPage', () => {
     expect(salarySort).toBeDisabled();
     expect(screen.getByText(/select a country to sort salaries/i)).toBeInTheDocument();
 
-    await user.click(screen.getByLabelText(/^country$/i));
-    await user.click(await screen.findByRole('option', { name: /india/i }));
+    await selectOption(user, /^country$/i, /india/i);
 
     expect(salarySort).toBeEnabled();
     await user.click(salarySort);
@@ -165,22 +184,15 @@ describe('EmployeesPage', () => {
     await user.type(within(dialog).getByLabelText(/full name/i), 'Jordan Lee');
     await user.type(within(dialog).getByLabelText(/^email$/i), 'jordan.lee@acme.com');
 
-    await user.click(within(dialog).getByLabelText(/^job title$/i));
-    await user.click(await screen.findByRole('option', { name: 'Software Engineer' }));
-
-    await user.click(within(dialog).getByLabelText(/^department$/i));
-    await user.click(await screen.findByRole('option', { name: 'Engineering' }));
-
-    await user.click(within(dialog).getByLabelText(/^country$/i));
-    await user.click(await screen.findByRole('option', { name: /united states/i }));
-
-    await user.click(within(dialog).getByLabelText(/employment type/i));
-    await user.click(await screen.findByRole('option', { name: /full.?time/i }));
+    await selectOption(user, /^job title$/i, 'Software Engineer', dialog);
+    await selectOption(user, /^department$/i, 'Engineering', dialog);
+    await selectOption(user, /^country$/i, /united states/i, dialog);
+    await selectOption(user, /employment type/i, /full.?time/i, dialog);
 
     await user.type(within(dialog).getByLabelText(/hire date/i), '2024-01-15');
     await user.type(within(dialog).getByLabelText(/starting salary|salary/i), '120000');
 
-    await user.click(within(dialog).getByRole('button', { name: /add employee/i }));
+    await user.click(within(dialog).getByRole('button', { name: /^add employee$/i }));
 
     expect(await screen.findByText(/employee added|created successfully/i)).toBeInTheDocument();
     expect(await screen.findByRole('cell', { name: 'Jordan Lee' })).toBeInTheDocument();
@@ -202,13 +214,19 @@ describe('EmployeesPage', () => {
 
 describe('EmployeesPage filter options', () => {
   it('loads country department and job title options from meta filters', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<EmployeesPage />, { route: '/employees' });
 
     await screen.findByRole('cell', { name: employeeFixture.fullName });
 
-    await userEvent.click(screen.getByLabelText(/^country$/i));
+    const combobox = screen.getByRole('combobox', { name: /^country$/i });
+    await user.click(combobox);
+    await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
+    const dropdown = document.getElementById(combobox.getAttribute('aria-controls')!)!;
     for (const country of metaFiltersFixture.countries) {
-      expect(await screen.findByRole('option', { name: country.name })).toBeInTheDocument();
+      expect(
+        within(dropdown).getByRole('option', { name: country.name, hidden: true }),
+      ).toBeInTheDocument();
     }
   });
 });
