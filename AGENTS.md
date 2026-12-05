@@ -80,7 +80,8 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 ### Documentation
 - Update `docs/05-implementation-plan.md` checkboxes as work completes.
 - Record any new significant decision in `docs/03-decision-log.md`.
-- Log notable AI prompts / interactions in `docs/06-ai-usage.md`.
+- **Log every user prompt** verbatim (lightly cleaned of voice-typing errors) in `docs/prompts/<NN>-<phase-name>.md` — one file per phase (e.g. `01-backend-scaffolding.md`), each prompt followed by a one-line `→` description of the AI's response. Append as you go, not at the end.
+- Add notable prompts, human corrections and a per-phase build-log row to `docs/06-ai-usage.md`.
 
 ## Documentation index
 
@@ -91,7 +92,8 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 | `docs/03-decision-log.md` | Decisions with context and trade-offs | Draft done |
 | `docs/04-testing-strategy.md` | Test layers, tools, TDD workflow, test backlog | Draft done |
 | `docs/05-implementation-plan.md` | Phased checklist — **source of truth for progress** | Done (tick items as you go) |
-| `docs/06-ai-usage.md` | How AI tools were used, key prompts | Not started |
+| `docs/prompts/` | Verbatim prompts per phase with one-line response descriptions | Phase 0 done |
+| `docs/06-ai-usage.md` | How AI tools were used, key prompts, build log (append per phase) | Started |
 
 ## Current status
 

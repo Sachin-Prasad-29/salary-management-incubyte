@@ -37,7 +37,7 @@
 - [x] `docs/03-decision-log.md`
 - [x] `docs/04-testing-strategy.md`
 - [x] `docs/05-implementation-plan.md`
-- [ ] `docs/06-ai-usage.md` (started now, updated throughout)
+- [x] `docs/06-ai-usage.md` (update the build log at the end of every phase)
 
 ## Phase 1 — Backend scaffolding
 - [ ] Root `.gitignore` (node_modules, dist, coverage, `.env`, Playwright reports)

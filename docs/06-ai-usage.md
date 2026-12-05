@@ -1,0 +1,60 @@
+# AI Usage
+
+How AI tools were used to build this project, where human judgment steered or corrected them, and how correctness was kept non-negotiable. Updated throughout the build — newest log entries at the bottom.
+
+## Tools
+
+| Tool | Used for |
+|---|---|
+| Cursor (agent mode, Claude model) | Discussion of requirements and design, drafting documentation, scaffolding, writing tests and implementation in TDD slices |
+| `AGENTS.md` | Persistent project context so any new AI chat starts with the same scope, decisions and working agreements |
+
+## Workflow
+
+1. **Discuss before building.** I shared the assessment and job description and explicitly told the AI *not* to write code until we had agreed on scope and a plan.
+2. **Decide explicitly.** Open questions (currency handling, auth, salary history, component library, deployment, E2E) were presented as multiple-choice decisions with a recommendation; I made the call on each.
+3. **Document, then build.** Requirements → architecture → decision log → testing strategy → implementation plan, one document at a time, each reviewed by me and committed by me.
+4. **TDD in small slices.** For every behaviour the AI writes a failing test first, then the minimal implementation, then refactors. I review and commit at each checkpoint.
+5. **Context management.** Long chats lose context, so the docs are written to let a fresh chat resume: `AGENTS.md` (auto-loaded) → `05-implementation-plan.md` (first unticked item) → `git log`.
+
+## Guardrails
+
+- **Human owns commits.** The AI never runs `git commit`; it reminds me at checkpoints and proposes messages. Every commit is a deliberate review point.
+- **Tests are the arbiter.** AI-written code is accepted only when tests pass, and tests are written before the code they verify. Insight queries are checked against hand-calculated expected values, not against whatever the AI's SQL returns.
+- **Scope is written down.** The requirements doc lists what is out of scope, which keeps AI suggestions from drifting into unrequested features.
+- **Decisions are recorded with trade-offs** (`03-decision-log.md`), so AI-suggested choices are justified, not just adopted.
+- **No secrets in prompts or commits.** DB password stays in local `.env`.
+
+## Key prompts (paraphrased)
+
+The complete, verbatim prompt log — one file per phase, each prompt with a one-line description of the response — lives in [`docs/prompts/`](./prompts/). The table below is a curated highlight.
+
+| # | Prompt / instruction | Outcome |
+|---|---|---|
+| 1 | "Here is the assessment and JD. Backend in NestJS with TypeORM + Postgres (already running in Docker), frontend React + Vite. The company is TDD-focused — write tests first on both sides. Don't build anything yet; let's discuss and plan." | AI summarised what is being evaluated, surfaced the multi-currency problem, proposed architecture, test layers and out-of-scope items, and asked six decision questions |
+| 2 | Decisions: local currency + USD snapshot, no auth, include salary history, Mantine, local deployment for now, add Playwright | Captured in `AGENTS.md` and decision log |
+| 3 | "I only have one day — not production level. Create docs so a new chat can understand the project. First give me the rough APIs." | Lean API list (13 endpoints); exchange rates moved from a table to a config file to save time; `AGENTS.md` proposed as the auto-loaded entry point |
+| 4 | "I will commit myself, but remind me when to commit." | Added as a working agreement in `AGENTS.md` |
+| 5 | "How will we seed 10,000 employees — do we need a dummy Excel?" | Chose a pure, deterministic generator (unit-testable) over an Excel import, with realistic salary bands per title × country |
+| 6 | "I can't see any test files in the backend structure." | Architecture doc updated with test file locations and purpose for backend and frontend |
+
+## Where human judgment changed the AI's output
+
+- **Test files missing from the architecture.** The first draft of the module structure omitted tests entirely — a notable gap for a TDD project. I caught it; the structure now shows unit specs next to code, integration tests in `backend/test/`, and Playwright in `frontend/e2e/`.
+- **Scope cut to one day.** The AI's initial plan was broader; I constrained it, which led to static exchange rates in config instead of a table, and an explicit cut list in the implementation plan.
+- **Commit ownership.** I kept commits manual to review every step, instead of letting the agent commit.
+
+## Where the AI pushed back or flagged issues
+
+- Flagged that averaging salaries across currencies is meaningless, leading to the local-currency + USD design (D-03).
+- Proposed a dedicated salary-change endpoint so the audit trail cannot be bypassed (D-07).
+- Noticed that "allow country change if currency is unchanged" is effectively "never" with one currency per country, and simplified it to "country is not editable" (D-08).
+- Recommended integration tests against a real database for insights rather than mocked SQL (D-18).
+
+## Build log
+
+Append one entry per phase: what the AI did, what I reviewed or corrected, anything notable.
+
+| Phase | AI contribution | Human review / corrections |
+|---|---|---|
+| 0. Documentation | Drafted all docs from the discussion | Reviewed each doc, requested test layout, set one-day scope, committed each doc separately |
