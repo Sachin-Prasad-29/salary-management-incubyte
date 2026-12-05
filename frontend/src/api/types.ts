@@ -83,3 +83,46 @@ export type MetaFilters = {
   jobTitles: string[];
   employmentTypes: string[];
 };
+
+export type InsightsSummary = {
+  headcount: number;
+  countryCount: number;
+  totalPayrollUsd: number;
+  averageSalaryUsd: number;
+  medianSalaryUsd: number;
+  exchangeRatesAsOf: string;
+};
+
+export type CountryInsight = {
+  country: string;
+  countryName: string;
+  currency: string;
+  headcount: number;
+  minSalary: number;
+  maxSalary: number;
+  averageSalary: number;
+  medianSalary: number;
+  averageSalaryUsd: number;
+};
+
+export type JobTitleInsightItem = {
+  jobTitle: string;
+  headcount: number;
+  minSalary: number;
+  maxSalary: number;
+  averageSalary: number;
+  medianSalary: number;
+};
+
+export type JobTitleInsights = {
+  country: string;
+  currency: string;
+  items: JobTitleInsightItem[];
+};
+
+export type DepartmentInsight = {
+  department: string;
+  headcount: number;
+  averageSalaryUsd: number;
+  totalPayrollUsd: number;
+};

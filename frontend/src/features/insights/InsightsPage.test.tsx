@@ -21,29 +21,34 @@ describe('InsightsPage', () => {
 
     expect(await screen.findByRole('heading', { name: /^insights$/i })).toBeInTheDocument();
 
-    expect(screen.getByText(/headcount/i)).toBeInTheDocument();
-    expect(screen.getByText('10,000')).toBeInTheDocument();
+    const summary = await screen.findByLabelText(/org summary/i);
+    expect(within(summary).getByText(/^headcount$/i)).toBeInTheDocument();
+    expect(within(summary).getByText('10,000')).toBeInTheDocument();
 
-    expect(screen.getByText(/^countries$/i)).toBeInTheDocument();
-    expect(screen.getByText(String(insightsSummaryFixture.countryCount))).toBeInTheDocument();
-
-    expect(screen.getByText(/total payroll \(usd\)/i)).toBeInTheDocument();
+    expect(within(summary).getByText(/^countries$/i)).toBeInTheDocument();
     expect(
-      screen.getByText(formatMoney(insightsSummaryFixture.totalPayrollUsd, 'USD')),
+      within(summary).getByText(String(insightsSummaryFixture.countryCount)),
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/average salary \(usd\)/i)).toBeInTheDocument();
+    expect(within(summary).getByText(/total payroll \(usd\)/i)).toBeInTheDocument();
     expect(
-      screen.getByText(formatMoney(insightsSummaryFixture.averageSalaryUsd, 'USD')),
+      within(summary).getByText(formatMoney(insightsSummaryFixture.totalPayrollUsd, 'USD')),
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/median salary \(usd\)/i)).toBeInTheDocument();
+    expect(within(summary).getByText(/average salary \(usd\)/i)).toBeInTheDocument();
     expect(
-      screen.getByText(formatMoney(insightsSummaryFixture.medianSalaryUsd, 'USD')),
+      within(summary).getByText(formatMoney(insightsSummaryFixture.averageSalaryUsd, 'USD')),
+    ).toBeInTheDocument();
+
+    expect(within(summary).getByText(/median salary \(usd\)/i)).toBeInTheDocument();
+    expect(
+      within(summary).getByText(formatMoney(insightsSummaryFixture.medianSalaryUsd, 'USD')),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(new RegExp(`exchange rates as of ${insightsSummaryFixture.exchangeRatesAsOf}`, 'i')),
+      within(summary).getByText(
+        new RegExp(`exchange rates as of ${insightsSummaryFixture.exchangeRatesAsOf}`, 'i'),
+      ),
     ).toBeInTheDocument();
   });
 
@@ -52,17 +57,20 @@ describe('InsightsPage', () => {
 
     expect(await screen.findByRole('heading', { name: /pay by country/i })).toBeInTheDocument();
 
-    const table = screen.getByRole('table', { name: /pay by country|by country/i });
+    const table = await screen.findByRole('table', { name: /pay by country|by country/i });
     for (const row of insightsByCountryFixture) {
-      expect(within(table).getByText(row.countryName)).toBeInTheDocument();
-      expect(within(table).getByText(row.currency)).toBeInTheDocument();
-      expect(within(table).getByText(String(row.headcount))).toBeInTheDocument();
+      const countryCell = within(table).getByText(row.countryName);
+      const tr = countryCell.closest('tr');
+      expect(tr).toBeTruthy();
+      const rowEl = within(tr!);
+      expect(rowEl.getByText(row.currency)).toBeInTheDocument();
+      expect(rowEl.getByText(String(row.headcount))).toBeInTheDocument();
       expect(
-        within(table).getByText(formatMoney(row.averageSalary, row.currency)),
-      ).toBeInTheDocument();
+        rowEl.getAllByText(formatMoney(row.averageSalary, row.currency)).length,
+      ).toBeGreaterThanOrEqual(1);
       expect(
-        within(table).getByText(formatMoney(row.averageSalaryUsd, 'USD')),
-      ).toBeInTheDocument();
+        rowEl.getAllByText(formatMoney(row.averageSalaryUsd, 'USD')).length,
+      ).toBeGreaterThanOrEqual(1);
     }
 
     expect(
@@ -116,7 +124,7 @@ describe('InsightsPage', () => {
       );
     });
 
-    const table = screen.getByRole('table', { name: /job title/i });
+    const table = await screen.findByRole('table', { name: /job title/i });
     const first = insightsByJobTitleFixture.items[0]!;
     expect(
       within(table).getByText(
