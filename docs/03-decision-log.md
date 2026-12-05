@@ -1,0 +1,134 @@
+# Decision Log
+
+Lightweight architecture decision records. Each entry: **context → decision → trade-offs**. New decisions are appended; superseded ones are marked, not deleted.
+
+| ID | Decision | Area |
+|---|---|---|
+| D-01 | NestJS + TypeORM + PostgreSQL backend, React + Vite frontend | Stack |
+| D-02 | Single repo with independent `backend/` and `frontend/` packages | Repo |
+| D-03 | Store salaries in local currency; org-wide figures in USD via static rates | Domain |
+| D-04 | One currency per country; currency derived server-side | Domain |
+| D-05 | Money as `numeric(14,2)` | Data |
+| D-06 | Salary history table, written in the same transaction | Domain |
+| D-07 | Salary change is a dedicated endpoint | API |
+| D-08 | Country is not editable after creation | Domain |
+| D-09 | All aggregation in SQL; USD conversion via a `VALUES` CTE | Performance |
+| D-10 | Server-side pagination, filtering, whitelisted sorting | Performance / API |
+| D-11 | Countries and exchange rates in config, not tables | Data |
+| D-12 | Departments and job titles as plain strings | Data |
+| D-13 | UUID primary keys plus human-readable employee code | Data |
+| D-14 | TypeORM migrations, never `synchronize` | Data |
+| D-15 | Hard delete with cascading history | Domain |
+| D-16 | No authentication | Scope |
+| D-17 | Deterministic, generated seed data (no Excel) | Seeding |
+| D-18 | Real Postgres test database for integration tests | Testing |
+| D-19 | Frontend: Mantine, TanStack Query, MSW | Frontend |
+| D-20 | No custom repository abstraction layer | Backend |
+| D-21 | Vite dev proxy instead of CORS; deployment deferred | Infra |
+
+---
+
+### D-01 — Stack: NestJS + TypeORM + PostgreSQL, React + Vite
+- **Context**: Role requires TypeScript, Node, React and PostgreSQL. Assessment allows any relational DB.
+- **Decision**: NestJS (structure, DI, first-class testing), TypeORM (Nest integration, migrations), PostgreSQL (already running locally; `PERCENTILE_CONT` for medians). React + Vite + TypeScript for the SPA.
+- **Trade-offs**: Postgres is heavier than SQLite to set up for reviewers, but it matches the role and gives us proper statistical functions. NestJS adds some boilerplate versus Express, in exchange for consistent structure and testability.
+
+### D-02 — Single repo, independent packages
+- **Context**: Reviewers need one link; backend and frontend have different toolchains.
+- **Decision**: `backend/` and `frontend/` each with their own `package.json`. No npm workspaces / Nx / Turborepo.
+- **Trade-offs**: Some duplicated dev tooling (ESLint/Prettier configs) and API types are not shared. Acceptable for a one-day build; shared types would be the first improvement.
+
+### D-03 — Local currency storage, USD for org-wide figures
+- **Context**: Employees are paid in many currencies. Averaging INR and USD amounts is meaningless, but HR still needs org-wide totals.
+- **Decision**: Store each salary in its local currency. Per-country insights stay in local currency; org-wide and cross-country figures are converted to USD using a static, dated exchange-rate snapshot.
+- **Trade-offs**: USD figures drift from reality as rates change; mitigated by showing the "rates as of" date. Live rates rejected: external dependency and non-deterministic tests.
+
+### D-04 — One currency per country, derived server-side
+- **Context**: Allowing the client to send `currency` opens up mismatches (an Indian employee paid in JPY by mistake).
+- **Decision**: Currency is a function of country, looked up from reference data on the server. The API does not accept `currency`.
+- **Trade-offs**: Cannot model expats paid in a foreign currency. Rare, and explicitly out of scope.
+
+### D-05 — Money as `numeric(14,2)`
+- **Context**: Floating point cannot represent decimal money exactly.
+- **Decision**: Postgres `numeric(14,2)`, converted to JS `number` by a TypeORM transformer at the boundary.
+- **Trade-offs**: JS `number` is safe for salary-sized values (far below 2^53); arithmetic on money happens in SQL, not JS. A decimal library would be needed if JS-side money arithmetic grew.
+
+### D-06 — Salary history, written transactionally
+- **Context**: Excel has no audit trail; "why did this person's pay change?" is a core HR question (Q5).
+- **Decision**: `salary_history` table. Creating an employee writes an "Initial salary" row; every salary change writes a row with previous value, new value, effective date and reason, **in the same transaction** as the employee update.
+- **Trade-offs**: Slightly more write logic and an extra table. Current salary is denormalised on `employees` for fast reads and simple insights queries; the invariant "latest history entry = current salary" is enforced by the service and covered by tests.
+
+### D-07 — Dedicated salary change endpoint
+- **Context**: If salary were just another field in `PATCH /employees/:id`, it could change without a reason or history entry.
+- **Decision**: `PATCH /employees/:id/salary` with required `reason` and `effectiveDate`. The general update rejects `salary`.
+- **Trade-offs**: One extra endpoint and UI action. In return, the business event is explicit and the audit trail cannot be bypassed.
+
+### D-08 — Country is not editable after creation
+- **Context**: Since currency follows country (D-04) and every supported country has a distinct currency, changing country would silently reinterpret the salary amount in a new currency.
+- **Decision**: `country` cannot be changed via `PATCH /employees/:id` (400). Relocation is out of scope.
+- **Trade-offs**: A relocated employee would need to be recreated. A proper "relocation" flow (new country + new salary + history entry, atomically) is a natural future feature.
+
+### D-09 — Aggregation in SQL, USD conversion via `VALUES` CTE
+- **Context**: Insights over 10,000 rows must be fast and correct. Loading all rows into Node to aggregate wastes memory and time.
+- **Decision**: Each insight is a single SQL query using `GROUP BY`, `MIN/MAX/AVG`, and `PERCENTILE_CONT(0.5)` for medians. Exchange rates from config are injected as a parameterised `WITH rates(currency, rate_to_usd) AS (VALUES ...)` CTE and joined per row, so USD medians and totals are exact rather than averages of averages.
+- **Trade-offs**: SQL is less portable (Postgres-specific functions) and harder to unit-test; covered by integration tests on a hand-calculable dataset (D-18).
+
+### D-10 — Server-side pagination, filtering, whitelisted sorting
+- **Context**: Sending 10,000 rows to the browser is slow and unnecessary.
+- **Decision**: `GET /employees` paginates (default 20, max 100), searches with `ILIKE` across name/email/code, filters by country/department/job title, and sorts only by whitelisted fields. Sorting by salary is only enabled in the UI when a country filter is active (amounts in different currencies are not comparable).
+- **Trade-offs**: `ILIKE '%term%'` cannot use a b-tree index; fine at 10k rows (milliseconds). `pg_trgm` is the upgrade path.
+
+### D-11 — Countries and exchange rates in config
+- **Context**: Supported countries and rates change rarely and are needed by both validation and insights.
+- **Decision**: A typed `reference-data.ts` in the backend holds countries (code, name, currency) and rates with an `asOf` date.
+- **Trade-offs**: Updating rates requires a deploy. A table would allow runtime edits but adds a migration, seed step and admin UI we don't need today.
+
+### D-12 — Departments and job titles as plain strings
+- **Context**: Normalising into lookup tables adds CRUD screens and joins with little benefit for one persona.
+- **Decision**: Stored as `varchar` on `employees`. Filter dropdowns use `SELECT DISTINCT`. Forms offer existing values as suggestions.
+- **Trade-offs**: Typos can create near-duplicate values ("Engineer" vs "Engineer "). Mitigated by trimming input and suggesting existing values; lookup tables are the next step if it becomes a problem.
+
+### D-13 — UUID primary keys plus employee code
+- **Context**: HR identifies people by employee code; URLs and APIs need stable IDs.
+- **Decision**: `uuid` primary key (non-guessable, no coupling to insert order) and a unique, human-readable `employee_code` (`EMP-00042`) supplied on create.
+- **Trade-offs**: UUIDs are larger than integers; irrelevant at this scale.
+
+### D-14 — Migrations, never `synchronize`
+- **Context**: `synchronize: true` can silently drop or alter columns.
+- **Decision**: Schema is managed by versioned TypeORM migrations, run explicitly (and automatically by the integration test setup against the test DB).
+- **Trade-offs**: Slightly slower iteration; much safer and reviewable schema history.
+
+### D-15 — Hard delete with cascade
+- **Context**: Real HR systems archive leavers; that implies a lifecycle model (status, termination date, filtering).
+- **Decision**: `DELETE` removes the employee; `salary_history` rows cascade.
+- **Trade-offs**: History is lost on delete. Soft delete / employment status is listed as a future improvement.
+
+### D-16 — No authentication
+- **Context**: Single persona (HR Manager), one-day timebox, local deployment.
+- **Decision**: No auth or roles.
+- **Trade-offs**: Not deployable publicly with real data. First thing to add before any real deployment (e.g. OIDC login + role guard on all routes).
+
+### D-17 — Deterministic, generated seed data
+- **Context**: Need 10,000 realistic employees; Excel import is out of scope.
+- **Decision**: `generate-employees.ts` is a pure function `(seed, count) → employees + history` using a fixed faker seed and a fixed reference date. Salaries come from per-job-title USD bands × country multiplier, converted to local currency, so insights show meaningful patterns. The runner truncates and batch-inserts (~1,000 rows per batch) in one transaction.
+- **Trade-offs**: Synthetic data. Determinism makes demos and tests reproducible; the generator itself is unit-tested.
+
+### D-18 — Real Postgres test database for integration tests
+- **Context**: Most risk lives in SQL (filters, aggregations, transactions). Mocking the database would test the mocks.
+- **Decision**: Unit tests (Jest) for pure logic and service rules; integration tests (Jest + Supertest) run against a separate `salary_management_test` database in the existing Docker Postgres, with tables truncated between tests.
+- **Trade-offs**: Integration tests need Postgres running and are slower than unit tests (still seconds). Testcontainers would isolate better but adds setup time we don't have today.
+
+### D-19 — Frontend: Mantine, TanStack Query, MSW
+- **Context**: One day to build a usable admin UI with tables, forms, modals and charts.
+- **Decision**: Mantine (complete component set + form handling), TanStack Query (server state, caching, invalidation), Recharts (charts), Vitest + React Testing Library + MSW (tests mock at the network layer, not by stubbing hooks).
+- **Trade-offs**: Mantine's look is opinionated; acceptable for an internal HR tool.
+
+### D-20 — No custom repository layer
+- **Context**: Wrapping TypeORM repositories in our own interfaces adds files without adding behaviour in a codebase this size.
+- **Decision**: Services use TypeORM repositories / QueryBuilder directly.
+- **Trade-offs**: Services are coupled to TypeORM; acceptable, and service unit tests mock the TypeORM repository.
+
+### D-21 — Vite dev proxy; deployment deferred
+- **Context**: Deployment target not yet chosen.
+- **Decision**: Locally, Vite proxies `/api` to the backend (no CORS setup). All configuration comes from environment variables so the app can be deployed later without code changes.
+- **Trade-offs**: CORS (or same-origin hosting) must be configured when deploying.

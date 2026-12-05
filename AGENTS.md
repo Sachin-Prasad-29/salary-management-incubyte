@@ -46,9 +46,10 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 3. **Salary history**: every salary change writes a `salary_history` row (previous, new, currency, effective date, reason) in the same transaction. Creating an employee writes an "Initial salary" entry.
 4. **Salary change is its own endpoint** (`PATCH /api/employees/:id/salary`), separate from general employee updates, because a pay change is an auditable business event.
 5. **Aggregations run in SQL** (`GROUP BY`, `PERCENTILE_CONT` for median), not in application memory.
-6. **No authentication** — deliberately out of scope for a single-persona, one-day assessment.
-7. **TypeORM migrations**, never `synchronize: true`.
-8. **Seed script** generates 10,000 employees deterministically (fixed faker seed), inserted in batches.
+6. **Country is not editable** after creation (would silently change the salary's currency).
+7. **No authentication** — deliberately out of scope for a single-persona, one-day assessment.
+8. **TypeORM migrations**, never `synchronize: true`.
+9. **Seed script** generates 10,000 employees deterministically (fixed faker seed), inserted in batches.
 
 ## API overview (all under `/api`; full contract in `docs/02-architecture.md`)
 
@@ -87,7 +88,7 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 |---|---|---|
 | `docs/01-requirements.md` | One-page requirements: goal, persona, scope, out-of-scope with reasoning | Draft done |
 | `docs/02-architecture.md` | System diagram, modules, data model, API contract | Draft done |
-| `docs/03-decision-log.md` | Decisions with context and trade-offs | Not started |
+| `docs/03-decision-log.md` | Decisions with context and trade-offs | Draft done |
 | `docs/04-testing-strategy.md` | Test layers, tools, TDD workflow | Not started |
 | `docs/05-implementation-plan.md` | Phased checklist — **source of truth for progress** | Not started |
 | `docs/06-ai-usage.md` | How AI tools were used, key prompts | Not started |

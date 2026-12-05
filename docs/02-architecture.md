@@ -192,7 +192,7 @@ Note: sorting by `salary` compares local-currency amounts, so it is only meaning
 }
 ```
 
-**`PATCH /employees/:id` body** — any subset of the create fields **except `salary`** (rejected by validation). Changing `country` is allowed only if the currency stays the same; a move to a different-currency country is **rejected with 400**, because the salary would silently be reinterpreted in a new currency. Cross-currency relocation is out of scope (see decision log).
+**`PATCH /employees/:id` body** — any subset of the create fields **except `salary` and `country`** (both rejected by validation with `400`). Salary changes go through the dedicated endpoint; country is fixed after creation because changing it would silently reinterpret the salary in a different currency. Cross-country relocation is out of scope (see decision log, D-08).
 
 **`PATCH /employees/:id/salary` body**
 ```json
