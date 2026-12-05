@@ -203,7 +203,12 @@ export function EmployeesPage() {
           </Text>
         ) : (
           <Table.ScrollContainer minWidth={1100}>
-            <Table highlightOnHover verticalSpacing="md" horizontalSpacing="md">
+            <Table
+              aria-label="Employees"
+              highlightOnHover
+              verticalSpacing="md"
+              horizontalSpacing="md"
+            >
               <Table.Thead style={{ background: '#EEF2F6' }}>
                 <Table.Tr>
                   <Table.Th>Code</Table.Th>

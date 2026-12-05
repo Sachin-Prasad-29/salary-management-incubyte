@@ -269,7 +269,11 @@ export function EmployeeDetailPage() {
           </Group>
         ) : (
           <Table.ScrollContainer minWidth={800}>
-            <Table verticalSpacing="sm" horizontalSpacing="md">
+            <Table
+              aria-label="Salary history"
+              verticalSpacing="sm"
+              horizontalSpacing="md"
+            >
               <Table.Thead style={{ background: '#EEF2F6' }}>
                 <Table.Tr>
                   <Table.Th>Effective date</Table.Th>

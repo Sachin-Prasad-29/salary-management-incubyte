@@ -129,9 +129,9 @@ Same batch flow (red → green → refine). Specs: `seed/random.spec.ts`, `seed/
 
 ## Phase 10 — Playwright E2E
 - [x] Install Playwright, config with `webServer` for backend + frontend
-- [ ] Journey 1: search → open employee → change salary → history updated
-- [ ] Journey 2: insights dashboard shows 10,000 headcount and country rows
-- [ ] Journey 3: add employee → find via search
+- [x] Journey 1: search → open employee → change salary → history updated
+- [x] Journey 2: insights dashboard shows 10,000 headcount and country rows
+- [x] Journey 3: add employee → find via search
 
 ## Phase 11 — Wrap-up
 - [ ] Root `README.md`: overview, prerequisites, setup, run, seed, test commands, links to docs, screenshots
