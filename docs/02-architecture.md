@@ -222,7 +222,7 @@ All statistics are computed in SQL. USD conversion is done in SQL by joining a `
 | Method | Path | Response |
 |---|---|---|
 | GET | `/insights/summary` | `{ headcount, countryCount, totalPayrollUsd, averageSalaryUsd, medianSalaryUsd, exchangeRatesAsOf }` |
-| GET | `/insights/by-country` | `[{ country, currency, headcount, minSalary, maxSalary, averageSalary, medianSalary, averageSalaryUsd }]` (local currency unless suffixed `Usd`) |
+| GET | `/insights/by-country` | `[{ country, countryName, currency, headcount, minSalary, maxSalary, averageSalary, medianSalary, averageSalaryUsd }]` (local currency unless suffixed `Usd`) |
 | GET | `/insights/by-job-title?country=IN` | `{ country, currency, items: [{ jobTitle, headcount, minSalary, maxSalary, averageSalary, medianSalary }] }` — `country` required |
 | GET | `/insights/by-department` | `[{ department, headcount, averageSalaryUsd, totalPayrollUsd }]` |
 
@@ -233,7 +233,7 @@ Money values are rounded to 2 decimals in the response.
 | Method | Path | Response |
 |---|---|---|
 | GET | `/meta/filters` | `{ countries: [{ code, name, currency }], departments: string[], jobTitles: string[], employmentTypes: string[] }` |
-| GET | `/health` | `{ status: "ok", database: "up" }` |
+| GET | `/health` | `{ status: "ok", database: "up" }`; `503` `{ status: "error", database: "down" }` if the DB is unreachable |
 
 ## 5. Frontend (React + Vite)
 

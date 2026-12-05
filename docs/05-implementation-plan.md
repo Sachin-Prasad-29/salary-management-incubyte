@@ -49,7 +49,7 @@
 - [x] `test/utils/test-app.ts` (boots app against test DB) + `--runInBand` for e2e
 - [x] Pin Node 26 (`.nvmrc`, `engines`)
 - [x] **TDD**: `GET /api/health` returns `{ status: "ok", database: "up" }`
-- [ ] **TDD**: database unreachable → `503` (unit test with mocked `DataSource`)
+- [x] **TDD**: database unreachable → `503` (unit test with mocked `DataSource`)
 - Commit checkpoints: `chore: scaffold NestJS backend` → `chore: configure TypeORM, env and validation` → `test: health endpoint` → `feat: health endpoint with database check`
 
 ## Phase 2 — Data model & reference data
@@ -100,7 +100,7 @@ Same batch flow (red → green → refine). Specs: `seed/random.spec.ts`, `seed/
 - [x] **TDD**: `random.ts` (seeded PRNG) and `generate-employees.ts` (count, uniqueness, currency, bands, history consistency, determinism)
 - [x] `seed-database.ts` (truncate + batch insert in one transaction, e2e-tested) and thin `run-seed.ts`; `npm run seed`
 - [x] Run seed, sanity-check counts and insight numbers via Swagger; note timing in `02-architecture.md` §8
-- [ ] Refine (if needed)
+- [x] Refine: backend cross-check before frontend — health 503, API contract synced (`countryName`), seed data provenance noted in D-17
 
 ## Phase 7 — Frontend scaffolding
 - [ ] `npm create vite@latest frontend -- --template react-ts`, ESLint + Prettier
