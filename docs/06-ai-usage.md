@@ -58,3 +58,5 @@ Append one entry per phase: what the AI did, what I reviewed or corrected, anyth
 | Phase | AI contribution | Human review / corrections |
 |---|---|---|
 | 0. Documentation | Drafted all docs from the discussion | Reviewed each doc, requested test layout, set one-day scope, committed each doc separately |
+| 1. Backend scaffolding | Wired config/TypeORM/validation/Swagger, `createTestApp`, health endpoint test-first. Caught that a real DB password had been committed in `.env.example` (unpushed) and that Jest needs Node ≥ 24.9 for ESM-only NestJS 12 | Scaffolded Nest and installed deps by hand; fixed DB password; removed the secret from local history before the first push |
+| 2. Data model | Decimal transformer and reference data test-first; entities, migration, factories. Reviewed the generated migration instead of trusting it (replaced `uuid_generate_v4()` with built-in `gen_random_uuid()`), ran a drift check | Reviewed and committed each red/green step |

@@ -18,3 +18,8 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > Yes, the password is fixed now.
 
 → Found the real password had been committed in `.env.example` (unpushed) and restored the placeholder; found Jest needs Node ≥ 24.9 for ESM-only Nest 12 and pinned Node 26; confirmed red (404), implemented `HealthModule` with a `SELECT 1` check → green.
+
+**4.**
+> Let's move to Phase 2.
+
+→ Noted the password history clean-up was still pending and `tsbuildinfo` was tracked; deferred the optional 503 slice; started Phase 2 (logged in `02-data-model.md`).

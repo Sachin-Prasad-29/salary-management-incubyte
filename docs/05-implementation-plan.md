@@ -53,12 +53,12 @@
 - Commit checkpoints: `chore: scaffold NestJS backend` → `chore: configure TypeORM, env and validation` → `test: health endpoint` → `feat: health endpoint with database check`
 
 ## Phase 2 — Data model & reference data
-- [ ] **TDD**: decimal transformer (string ↔ number, null-safe)
-- [ ] **TDD**: reference data — every country has a currency, every currency has a USD rate, lookup by country code
-- [ ] `Employee` and `SalaryHistory` entities (columns, indexes, cascade)
-- [ ] `data-source.ts` + scripts `migration:generate`, `migration:run`, `migration:revert`
-- [ ] Initial migration generated and run on both DBs
-- [ ] `test/utils/factories.ts` (build/insert employee with defaults)
+- [x] **TDD**: decimal transformer (string ↔ number, null-safe)
+- [x] **TDD**: reference data — every country has a currency, every currency has a USD rate, lookup by country code
+- [x] `Employee` and `SalaryHistory` entities (columns, indexes, cascade)
+- [x] `data-source.ts` + scripts `migration:generate`, `migration:run`, `migration:revert`
+- [x] Initial migration generated and run on both DBs (test DB migrates automatically via `migrationsRun` when `NODE_ENV=test`)
+- [x] `test/utils/factories.ts` (`buildEmployee`, `insertEmployee`, `resetDatabase`)
 - Commit checkpoints: `test/feat: decimal transformer` → `test/feat: reference data` → `feat: employee and salary history entities with initial migration`
 
 ## Phase 3 — Employees API
