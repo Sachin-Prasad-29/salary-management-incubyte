@@ -40,14 +40,16 @@
 - [x] `docs/06-ai-usage.md` (update the build log at the end of every phase)
 
 ## Phase 1 — Backend scaffolding
-- [ ] Root `.gitignore` (node_modules, dist, coverage, `.env`, Playwright reports)
-- [ ] `nest new backend --skip-git --package-manager npm`, strict TypeScript, ESLint + Prettier
-- [ ] Install `@nestjs/config`, `@nestjs/typeorm`, `typeorm`, `pg`, `class-validator`, `class-transformer`, `@nestjs/swagger`
-- [ ] `.env.example` + local `.env` (port 5431, `salary_management`, `salary_management_test`)
-- [ ] Create both databases in the Docker Postgres
-- [ ] Global `/api` prefix, `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`), Swagger at `/api/docs`
-- [ ] `test/utils/test-app.ts` (boots app against test DB) + `jest-e2e.json`
-- [ ] **TDD**: `GET /api/health` returns `{ status: "ok", database: "up" }`
+- [x] Root `.gitignore` (node_modules, dist, coverage, `.env`, Playwright reports)
+- [x] `nest new backend` (NestJS 12: strict TypeScript, oxlint + Prettier)
+- [x] Install `@nestjs/config`, `@nestjs/typeorm`, `typeorm`, `pg`, `class-validator`, `class-transformer`, `@nestjs/swagger`
+- [x] `.env.example` + local `.env` (port 5431, `salary_management`, `salary_management_test`)
+- [x] Create both databases in the Docker Postgres
+- [x] Global `/api` prefix, `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`), Swagger at `/api/docs`
+- [x] `test/utils/test-app.ts` (boots app against test DB) + `--runInBand` for e2e
+- [x] Pin Node 26 (`.nvmrc`, `engines`)
+- [x] **TDD**: `GET /api/health` returns `{ status: "ok", database: "up" }`
+- [ ] **TDD**: database unreachable → `503` (unit test with mocked `DataSource`)
 - Commit checkpoints: `chore: scaffold NestJS backend` → `chore: configure TypeORM, env and validation` → `test: health endpoint` → `feat: health endpoint with database check`
 
 ## Phase 2 — Data model & reference data

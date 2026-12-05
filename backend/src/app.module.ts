@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { buildTypeOrmOptions } from './config/database.config';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -10,6 +11,7 @@ import { buildTypeOrmOptions } from './config/database.config';
       inject: [ConfigService],
       useFactory: buildTypeOrmOptions,
     }),
+    HealthModule,
   ],
 })
 export class AppModule {}

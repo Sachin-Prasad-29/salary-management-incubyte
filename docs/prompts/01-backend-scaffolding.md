@@ -13,3 +13,8 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > The above changes are done and committed; we can move on to complete the phase changes.
 
 → Wired ConfigModule + TypeORM (test DB chosen via `NODE_ENV=test`, `synchronize: false`), `/api` prefix, strict ValidationPipe, Swagger at `/api/docs`, a `createTestApp` helper, removed the Nest sample code, and wrote the failing `GET /api/health` e2e test; smoke run revealed a wrong DB password in `.env`.
+
+**3.**
+> Yes, the password is fixed now.
+
+→ Found the real password had been committed in `.env.example` (unpushed) and restored the placeholder; found Jest needs Node ≥ 24.9 for ESM-only Nest 12 and pinned Node 26; confirmed red (404), implemented `HealthModule` with a `SELECT 1` check → green.
