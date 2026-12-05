@@ -128,7 +128,7 @@ Same batch flow (red → green → refine). Specs: `seed/random.spec.ts`, `seed/
 - [x] By-department chart
 
 ## Phase 10 — Playwright E2E
-- [ ] Install Playwright, config with `webServer` for backend + frontend
+- [x] Install Playwright, config with `webServer` for backend + frontend
 - [ ] Journey 1: search → open employee → change salary → history updated
 - [ ] Journey 2: insights dashboard shows 10,000 headcount and country rows
 - [ ] Journey 3: add employee → find via search

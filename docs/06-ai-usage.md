@@ -67,3 +67,4 @@ Append one entry per phase: what the AI did, what I reviewed or corrected, anyth
 | 8. Employees UI (Batch 1) | Red specs then green: list/pagination/filters/salary-sort gate/add form; Select test helpers for Mantine 9 | Reviewed red before green; commits by hand |
 | 8. Employees UI (Batch 2) | Detail/history/edit/change-salary/delete red then green; fixed query invalidation so detail cache isn’t clobbered | Reviewed and committed |
 | 9. Insights UI | Red batch then green: summary cards, by-country table/chart, job-title by country, department chart; jsdom ResizeObserver/box metrics for Recharts | Reviewed red before green; commits by hand |
+| 10. Playwright (install) | `@playwright/test` in frontend, Chromium, `webServer` for Nest + Vite; journeys deferred | Confirmed install-first, journeys next |
