@@ -90,16 +90,17 @@ Done as one batch (red → green → refine). Integration tests use a 6-employee
 - [x] `GET /insights/by-job-title?country=` (`country` required → 400 if missing/unsupported)
 - [x] `GET /insights/by-department`
 - [x] Empty DB returns zeros / empty arrays
-- [ ] Refine (if needed)
+- [x] Refine: explicit Swagger metadata for query params (D-24)
 
 ## Phase 6 — Meta & seed
 Same batch flow (red → green → refine). Specs: `seed/random.spec.ts`, `seed/generate-employees.spec.ts` (unit), `test/meta.e2e-spec.ts`, `test/seed.e2e-spec.ts` (e2e).
 - [x] **Red**: all Phase 6 specs written and failing
-- [ ] `GET /meta/filters` (countries from config; departments, job titles via `DISTINCT`)
-- [ ] Seed reference data: job titles with USD bands, departments, country multipliers
-- [ ] **TDD**: `generate-employees.ts` (count, uniqueness, currency, bands, history consistency, determinism)
-- [ ] `run-seed.ts`: truncate + batch insert in one transaction; `npm run seed`
-- [ ] Run seed, sanity-check counts and insight numbers via Swagger; note timing in `02-architecture.md` §8
+- [x] `GET /meta/filters` (countries from config; departments, job titles via `DISTINCT`)
+- [x] Seed reference data: job titles with USD bands, departments, country multipliers, per-country name lists
+- [x] **TDD**: `random.ts` (seeded PRNG) and `generate-employees.ts` (count, uniqueness, currency, bands, history consistency, determinism)
+- [x] `seed-database.ts` (truncate + batch insert in one transaction, e2e-tested) and thin `run-seed.ts`; `npm run seed`
+- [x] Run seed, sanity-check counts and insight numbers via Swagger; note timing in `02-architecture.md` §8
+- [ ] Refine (if needed)
 
 ## Phase 7 — Frontend scaffolding
 - [ ] `npm create vite@latest frontend -- --template react-ts`, ESLint + Prettier

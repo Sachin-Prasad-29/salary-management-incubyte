@@ -5,6 +5,7 @@ import { buildTypeOrmOptions } from './config/database.config';
 import { EmployeesModule } from './employees/employees.module';
 import { HealthModule } from './health/health.module';
 import { InsightsModule } from './insights/insights.module';
+import { MetaModule } from './meta/meta.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { InsightsModule } from './insights/insights.module';
     EmployeesModule,
     HealthModule,
     InsightsModule,
+    MetaModule,
   ],
 })
 export class AppModule {}
