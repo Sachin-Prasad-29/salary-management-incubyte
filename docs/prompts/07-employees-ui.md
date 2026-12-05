@@ -18,3 +18,8 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > Batch reds look good, we can start batch one green.
 
 → Implemented employees API client/hooks, EmployeeForm (create validation), EmployeesPage (list/filters/salary-sort gate/add modal) matching UXMagic styling; fixed MSW/Select/debounce test harness; 20/20 tests green and build clean.
+
+**4.**
+> I testing the Batch 1 Looks good we can proceed with Batch 2 red
+
+→ Wrote failing EmployeeDetailPage + ChangeSalaryModal specs (details/history, edit with locked country, change-salary + server error, delete) and edit-mode EmployeeForm cases; extended fixtures/handlers; confirmed red.

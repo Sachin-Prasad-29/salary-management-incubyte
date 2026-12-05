@@ -116,10 +116,10 @@ Same batch flow (red → green → refine). Specs: `seed/random.spec.ts`, `seed/
 - [x] **TDD**: debounced search and filters send correct query params
 - [x] **TDD**: salary sort enabled only when a country is selected
 - [x] **TDD**: Add employee form — validation, submit payload, success notification, list refresh
-- [ ] **TDD**: Employee detail page — details + salary history newest first
-- [ ] **TDD**: Edit employee (non-salary fields; country read-only)
-- [ ] **TDD**: Change salary modal — reason required, submits, shows server error, history refreshes
-- [ ] Delete employee with confirmation
+- [ ] **TDD**: Employee detail page — details + salary history newest first *(Batch 2 red written)*
+- [ ] **TDD**: Edit employee (non-salary fields; country read-only) *(Batch 2 red written)*
+- [ ] **TDD**: Change salary modal — reason required, submits, shows server error, history refreshes *(Batch 2 red written)*
+- [ ] Delete employee with confirmation *(Batch 2 red written)*
 
 ## Phase 9 — Frontend: insights
 - [ ] **TDD**: Summary cards (headcount, countries, total/avg/median USD, rates as-of)

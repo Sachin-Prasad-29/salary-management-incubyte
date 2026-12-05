@@ -53,3 +53,25 @@ export const metaFiltersFixture = {
   jobTitles: ['Software Engineer', 'Product Manager'],
   employmentTypes: ['FULL_TIME', 'PART_TIME', 'CONTRACT'],
 };
+
+/** Newest first — matches GET /employees/:id/salary-history. */
+export const salaryHistoryFixture = [
+  {
+    id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+    previousSalary: 1850000,
+    newSalary: 2000000,
+    currency: 'INR',
+    effectiveDate: '2025-04-01',
+    reason: 'Annual appraisal',
+    changedAt: '2025-03-15T10:00:00.000Z',
+  },
+  {
+    id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+    previousSalary: null,
+    newSalary: 1850000,
+    currency: 'INR',
+    effectiveDate: '2021-04-12',
+    reason: 'Initial salary',
+    changedAt: '2021-04-12T00:00:00.000Z',
+  },
+];

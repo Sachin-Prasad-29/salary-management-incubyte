@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatMoney } from '../../lib/formatMoney';
 import { employeeFixture, employeesListFixture, metaFiltersFixture } from '../../test/fixtures';
 import { renderWithProviders } from '../../test/render';
+import { selectOption } from '../../test/selectOption';
 import { server } from '../../test/setup';
 import { EmployeesPage } from './EmployeesPage';
 
@@ -17,29 +18,6 @@ function captureEmployeeListQueries() {
     }),
   );
   return queries;
-}
-
-async function selectOption(
-  user: ReturnType<typeof userEvent.setup>,
-  comboboxName: RegExp,
-  optionName: RegExp | string,
-  root?: HTMLElement,
-) {
-  const scope = root ? within(root) : screen;
-  const combobox = scope.getByRole('combobox', { name: comboboxName });
-  await user.click(combobox);
-  await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
-
-  const dropdownId = combobox.getAttribute('aria-controls');
-  expect(dropdownId).toBeTruthy();
-  const dropdown = await waitFor(() => {
-    const node = document.getElementById(dropdownId!);
-    expect(node).toBeTruthy();
-    return node!;
-  });
-
-  const option = within(dropdown).getByRole('option', { name: optionName, hidden: true });
-  await user.click(option);
 }
 
 describe('EmployeesPage', () => {

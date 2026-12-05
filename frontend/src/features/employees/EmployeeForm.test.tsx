@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { metaFiltersFixture } from '../../test/fixtures';
+import { employeeFixture, metaFiltersFixture } from '../../test/fixtures';
 import { renderWithProviders } from '../../test/render';
+import { selectOption } from '../../test/selectOption';
 import { EmployeeForm } from './EmployeeForm';
 
 const filterProps = {
@@ -11,27 +12,6 @@ const filterProps = {
   jobTitles: metaFiltersFixture.jobTitles,
   employmentTypes: metaFiltersFixture.employmentTypes,
 };
-
-async function selectOption(
-  user: ReturnType<typeof userEvent.setup>,
-  comboboxName: RegExp,
-  optionName: RegExp | string,
-) {
-  const combobox = screen.getByRole('combobox', { name: comboboxName });
-  await user.click(combobox);
-  await waitFor(() => expect(combobox).toHaveAttribute('aria-expanded', 'true'));
-
-  const dropdownId = combobox.getAttribute('aria-controls');
-  expect(dropdownId).toBeTruthy();
-  const dropdown = await waitFor(() => {
-    const node = document.getElementById(dropdownId!);
-    expect(node).toBeTruthy();
-    return node!;
-  });
-
-  const option = within(dropdown).getByRole('option', { name: optionName, hidden: true });
-  await user.click(option);
-}
 
 async function fillCreateFields(
   user: ReturnType<typeof userEvent.setup>,
@@ -113,5 +93,68 @@ describe('EmployeeForm', () => {
       salary: 1500000,
     });
     expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('currency');
+  });
+
+  it('in edit mode disables country and hides the salary field', () => {
+    renderWithProviders(
+      <EmployeeForm
+        mode="edit"
+        onSubmit={vi.fn()}
+        {...filterProps}
+        initialValues={{
+          employeeCode: employeeFixture.employeeCode,
+          fullName: employeeFixture.fullName,
+          email: employeeFixture.email,
+          jobTitle: employeeFixture.jobTitle,
+          department: employeeFixture.department,
+          country: employeeFixture.country,
+          employmentType: employeeFixture.employmentType,
+          hireDate: employeeFixture.hireDate,
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('combobox', { name: /^country$/i })).toBeDisabled();
+    expect(screen.queryByLabelText(/starting salary/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /save changes/i })).toBeInTheDocument();
+  });
+
+  it('submits an edit payload without salary', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+
+    renderWithProviders(
+      <EmployeeForm
+        mode="edit"
+        onSubmit={onSubmit}
+        {...filterProps}
+        initialValues={{
+          employeeCode: employeeFixture.employeeCode,
+          fullName: employeeFixture.fullName,
+          email: employeeFixture.email,
+          jobTitle: employeeFixture.jobTitle,
+          department: employeeFixture.department,
+          country: employeeFixture.country,
+          employmentType: employeeFixture.employmentType,
+          hireDate: employeeFixture.hireDate,
+        }}
+      />,
+    );
+
+    const nameInput = screen.getByLabelText(/full name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Priya Updated');
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      fullName: 'Priya Updated',
+      email: employeeFixture.email,
+      jobTitle: employeeFixture.jobTitle,
+      department: employeeFixture.department,
+      employmentType: employeeFixture.employmentType,
+      hireDate: employeeFixture.hireDate,
+    });
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('salary');
   });
 });
