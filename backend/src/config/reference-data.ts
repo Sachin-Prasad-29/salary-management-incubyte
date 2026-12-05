@@ -19,11 +19,14 @@ export const COUNTRY_CODES: readonly string[] = COUNTRIES.map(
   (country) => country.code,
 );
 
-/** Static snapshot (see decision D-03); USD value of one unit of each currency. */
-export const EXCHANGE_RATES: {
+export interface ExchangeRates {
   asOf: string;
+  /** USD value of one unit of each currency. */
   toUsd: Readonly<Record<string, number>>;
-} = {
+}
+
+/** Static snapshot (see decision D-03). */
+export const EXCHANGE_RATES: ExchangeRates = {
   asOf: '2026-12-01',
   toUsd: {
     USD: 1,
