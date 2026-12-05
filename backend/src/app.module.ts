@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { buildTypeOrmOptions } from './config/database.config';
+import { EmployeesModule } from './employees/employees.module';
 import { HealthModule } from './health/health.module';
 
 @Module({
@@ -11,6 +12,7 @@ import { HealthModule } from './health/health.module';
       inject: [ConfigService],
       useFactory: buildTypeOrmOptions,
     }),
+    EmployeesModule,
     HealthModule,
   ],
 })

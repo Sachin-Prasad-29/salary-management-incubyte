@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { MIGRATIONS } from '../database/migrations';
 
 export function buildTypeOrmOptions(
   config: ConfigService,
@@ -15,7 +16,10 @@ export function buildTypeOrmOptions(
     database: config.getOrThrow<string>(
       isTest ? 'DATABASE_TEST_NAME' : 'DATABASE_NAME',
     ),
+    uuidExtension: 'pgcrypto',
     autoLoadEntities: true,
     synchronize: false,
+    migrations: MIGRATIONS,
+    migrationsRun: isTest,
   };
 }

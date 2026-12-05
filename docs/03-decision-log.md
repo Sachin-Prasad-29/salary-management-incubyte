@@ -25,6 +25,8 @@ Lightweight architecture decision records. Each entry: **context → decision �
 | D-19 | Frontend: Mantine, TanStack Query, MSW | Frontend |
 | D-20 | No custom repository abstraction layer | Backend |
 | D-21 | Vite dev proxy instead of CORS; deployment deferred | Infra |
+| D-22 | Migrations listed explicitly; test DB auto-migrates | Data / Testing |
+| D-23 | Built-in `gen_random_uuid()` instead of `uuid-ossp` | Data |
 
 ---
 
@@ -132,3 +134,13 @@ Lightweight architecture decision records. Each entry: **context → decision �
 - **Context**: Deployment target not yet chosen.
 - **Decision**: Locally, Vite proxies `/api` to the backend (no CORS setup). All configuration comes from environment variables so the app can be deployed later without code changes.
 - **Trade-offs**: CORS (or same-origin hosting) must be configured when deploying.
+
+### D-22 — Migrations listed explicitly; test DB auto-migrates
+- **Context**: TypeORM can glob migration files, but globbed `.ts` files are loaded outside Jest's transformer and break under ts-jest; compiled `.js` paths differ again.
+- **Decision**: `src/database/migrations/index.ts` exports an explicit `MIGRATIONS` array used by both the Nest config and the CLI `DataSource`. When `NODE_ENV=test` (set by Jest), `migrationsRun: true` migrates the test DB on app start; dev/prod run `npm run migration:run` explicitly.
+- **Trade-offs**: One extra line per new migration. In return, migrations load identically in tests, CLI and build.
+
+### D-23 — Built-in `gen_random_uuid()`
+- **Context**: TypeORM generated `uuid_generate_v4()`, which requires the `uuid-ossp` extension.
+- **Decision**: Use Postgres's built-in `gen_random_uuid()` (PG 13+) and set `uuidExtension: 'pgcrypto'` so future generated migrations stay consistent.
+- **Trade-offs**: Requires Postgres 13+; acceptable (`postgres:latest`).
