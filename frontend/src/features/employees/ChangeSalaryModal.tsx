@@ -1,5 +1,6 @@
 import { Alert, Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { Save, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { formatMoney } from '../../lib/formatMoney';
 
@@ -127,10 +128,16 @@ export function ChangeSalaryModal({
           ) : null}
 
           <Group justify="flex-end" gap="sm">
-            <Button type="button" variant="default" onClick={onClose} disabled={submitting}>
+            <Button
+              type="button"
+              variant="default"
+              leftSection={<X size={16} />}
+              onClick={onClose}
+              disabled={submitting}
+            >
               Cancel
             </Button>
-            <Button type="submit" loading={submitting}>
+            <Button type="submit" leftSection={<Save size={16} />} loading={submitting}>
               Save salary change
             </Button>
           </Group>

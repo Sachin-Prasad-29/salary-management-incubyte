@@ -1,24 +1,6 @@
-import {
-  Card,
-  Group,
-  Loader,
-  Select,
-  SimpleGrid,
-  Stack,
-  Table,
-  Text,
-  Title,
-} from '@mantine/core';
+import { Card, Group, Loader, Select, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
 import { useEffect, useState } from 'react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatMoney } from '../../lib/formatMoney';
 import { useMetaFilters } from '../employees/hooks/useMetaFilters';
 import {
@@ -82,10 +64,7 @@ export function InsightsPage() {
       ) : summary.data ? (
         <Stack gap="xs" aria-label="Org summary">
           <SimpleGrid cols={{ base: 1, sm: 2, xl: 5 }} spacing="md">
-            <SummaryCard
-              label="Headcount"
-              value={summary.data.headcount.toLocaleString('en-US')}
-            />
+            <SummaryCard label="Headcount" value={summary.data.headcount.toLocaleString('en-US')} />
             <SummaryCard label="Countries" value={String(summary.data.countryCount)} />
             <SummaryCard
               label="Total payroll (USD)"
@@ -150,12 +129,8 @@ export function InsightsPage() {
                       <Table.Td ta="right">{row.headcount}</Table.Td>
                       <Table.Td ta="right">{formatMoney(row.minSalary, row.currency)}</Table.Td>
                       <Table.Td ta="right">{formatMoney(row.maxSalary, row.currency)}</Table.Td>
-                      <Table.Td ta="right">
-                        {formatMoney(row.averageSalary, row.currency)}
-                      </Table.Td>
-                      <Table.Td ta="right">
-                        {formatMoney(row.medianSalary, row.currency)}
-                      </Table.Td>
+                      <Table.Td ta="right">{formatMoney(row.averageSalary, row.currency)}</Table.Td>
+                      <Table.Td ta="right">{formatMoney(row.medianSalary, row.currency)}</Table.Td>
                       <Table.Td ta="right" fw={500}>
                         {formatMoney(row.averageSalaryUsd, 'USD')}
                       </Table.Td>
@@ -172,7 +147,7 @@ export function InsightsPage() {
           <Text size="sm" c="dimmed" mt={4}>
             USD equivalent
           </Text>
-          <div style={{ width: '100%', height: 256, marginTop: 16, minWidth: 280 }}>
+          <div style={{ width: '100%', height: 356, marginTop: 16, minWidth: 280 }}>
             <ResponsiveContainer width="100%" height="100%" minWidth={280} minHeight={200}>
               <BarChart data={countryRows}>
                 <CartesianGrid stroke="#D9E0E7" vertical={false} />
@@ -249,12 +224,8 @@ export function InsightsPage() {
                     <Table.Tr key={row.jobTitle}>
                       <Table.Td fw={500}>{row.jobTitle}</Table.Td>
                       <Table.Td ta="right">{row.headcount}</Table.Td>
-                      <Table.Td ta="right">
-                        {formatMoney(row.minSalary, jobTitleCurrency)}
-                      </Table.Td>
-                      <Table.Td ta="right">
-                        {formatMoney(row.maxSalary, jobTitleCurrency)}
-                      </Table.Td>
+                      <Table.Td ta="right">{formatMoney(row.minSalary, jobTitleCurrency)}</Table.Td>
+                      <Table.Td ta="right">{formatMoney(row.maxSalary, jobTitleCurrency)}</Table.Td>
                       <Table.Td ta="right">
                         {formatMoney(row.averageSalary, jobTitleCurrency)}
                       </Table.Td>
@@ -274,7 +245,7 @@ export function InsightsPage() {
           <Text size="sm" c="dimmed" mt={4}>
             Average annual salary in USD
           </Text>
-          <div style={{ width: '100%', height: 256, marginTop: 16, minWidth: 280 }}>
+          <div style={{ width: '100%', height: 556, marginTop: 16, minWidth: 280 }}>
             <ResponsiveContainer width="100%" height="100%" minWidth={280} minHeight={200}>
               <BarChart data={departmentRows} layout="vertical" margin={{ left: 24 }}>
                 <CartesianGrid stroke="#D9E0E7" horizontal={false} />

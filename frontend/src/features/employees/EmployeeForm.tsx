@@ -1,5 +1,6 @@
 import { Button, Group, Select, SimpleGrid, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { Save, UserPlus, X } from 'lucide-react';
 import type { CreateEmployeeInput, UpdateEmployeeInput } from '../../api/types';
 
 export type EmployeeFormValues = {
@@ -177,11 +178,21 @@ export function EmployeeForm({
 
       <Group justify="flex-end" mt="lg" gap="sm">
         {onCancel ? (
-          <Button type="button" variant="default" onClick={onCancel} disabled={submitting}>
+          <Button
+            type="button"
+            variant="default"
+            leftSection={<X size={16} />}
+            onClick={onCancel}
+            disabled={submitting}
+          >
             Cancel
           </Button>
         ) : null}
-        <Button type="submit" loading={submitting}>
+        <Button
+          type="submit"
+          leftSection={isCreate ? <UserPlus size={16} /> : <Save size={16} />}
+          loading={submitting}
+        >
           {isCreate ? 'Add employee' : 'Save changes'}
         </Button>
       </Group>

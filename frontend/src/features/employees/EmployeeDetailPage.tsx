@@ -14,6 +14,7 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
+import { Banknote, Pencil, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
@@ -89,10 +90,15 @@ export function EmployeeDetailPage() {
           </Text>
         </div>
         <Group gap="sm">
-          <Button variant="default" onClick={() => setEditing(true)}>
+          <Button
+            variant="default"
+            leftSection={<Pencil size={16} />}
+            onClick={() => setEditing(true)}
+          >
             Edit
           </Button>
           <Button
+            leftSection={<Banknote size={16} />}
             onClick={() => {
               setSalaryServerError(null);
               salaryModal.open();
@@ -100,7 +106,12 @@ export function EmployeeDetailPage() {
           >
             Change salary
           </Button>
-          <Button variant="outline" color="danger" onClick={deleteModal.open}>
+          <Button
+            variant="outline"
+            color="danger"
+            leftSection={<Trash2 size={16} />}
+            onClick={deleteModal.open}
+          >
             Delete
           </Button>
         </Group>
@@ -355,11 +366,17 @@ export function EmployeeDetailPage() {
           history from salary administration.
         </Text>
         <Group justify="flex-end" gap="sm">
-          <Button variant="default" onClick={deleteModal.close} disabled={deleteEmployee.isPending}>
+          <Button
+            variant="default"
+            leftSection={<X size={16} />}
+            onClick={deleteModal.close}
+            disabled={deleteEmployee.isPending}
+          >
             Cancel
           </Button>
           <Button
             color="danger"
+            leftSection={<Trash2 size={16} />}
             loading={deleteEmployee.isPending}
             onClick={async () => {
               try {

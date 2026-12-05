@@ -14,6 +14,7 @@ import {
 } from '@mantine/core';
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
+import { ArrowUpDown, CalendarDays, FilterX, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../../api/client';
@@ -87,7 +88,9 @@ export function EmployeesPage() {
             Employees
           </Title>
         </div>
-        <Button onClick={openAdd}>Add employee</Button>
+        <Button leftSection={<UserPlus size={16} />} onClick={openAdd}>
+          Add employee
+        </Button>
       </Group>
 
       <Card padding="md">
@@ -153,6 +156,7 @@ export function EmployeesPage() {
           <Group gap="sm">
             <Button
               variant="default"
+              leftSection={<CalendarDays size={16} />}
               onClick={() => {
                 setSortBy('hireDate');
                 setPage(1);
@@ -162,6 +166,7 @@ export function EmployeesPage() {
             </Button>
             <Button
               variant="default"
+              leftSection={<ArrowUpDown size={16} />}
               disabled={!country}
               onClick={() => {
                 setSortBy('salary');
@@ -174,7 +179,7 @@ export function EmployeesPage() {
               Select a country to sort salaries.
             </Text>
           </Group>
-          <Button variant="subtle" onClick={clearFilters}>
+          <Button variant="subtle" leftSection={<FilterX size={16} />} onClick={clearFilters}>
             Clear filters
           </Button>
         </Group>
