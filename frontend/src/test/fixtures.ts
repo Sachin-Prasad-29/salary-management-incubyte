@@ -14,9 +14,25 @@ export const employeeFixture = {
   updatedAt: '2021-04-12T00:00:00.000Z',
 };
 
+export const employeeFixtureUs = {
+  id: '22222222-2222-2222-2222-222222222222',
+  employeeCode: 'EMP-00002',
+  fullName: 'Alex Johnson',
+  email: 'alex.johnson@acme.com',
+  jobTitle: 'Product Manager',
+  department: 'Product',
+  country: 'US',
+  currency: 'USD',
+  employmentType: 'FULL_TIME',
+  hireDate: '2020-01-15',
+  salary: 140000,
+  createdAt: '2020-01-15T00:00:00.000Z',
+  updatedAt: '2020-01-15T00:00:00.000Z',
+};
+
 export const employeesListFixture = {
-  data: [employeeFixture],
-  meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
+  data: [employeeFixture, employeeFixtureUs],
+  meta: { page: 1, limit: 20, total: 40, totalPages: 2 },
 };
 
 export const insightsSummaryFixture = {
@@ -33,7 +49,7 @@ export const metaFiltersFixture = {
     { code: 'IN', name: 'India', currency: 'INR' },
     { code: 'US', name: 'United States', currency: 'USD' },
   ],
-  departments: ['Engineering'],
-  jobTitles: ['Software Engineer'],
+  departments: ['Engineering', 'Product'],
+  jobTitles: ['Software Engineer', 'Product Manager'],
   employmentTypes: ['FULL_TIME', 'PART_TIME', 'CONTRACT'],
 };

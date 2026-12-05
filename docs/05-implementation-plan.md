@@ -103,19 +103,19 @@ Same batch flow (red → green → refine). Specs: `seed/random.spec.ts`, `seed/
 - [x] Refine: backend cross-check before frontend — health 503, API contract synced (`countryName`), seed data provenance noted in D-17
 
 ## Phase 7 — Frontend scaffolding
-- [ ] `npm create vite@latest frontend -- --template react-ts`, ESLint + Prettier
-- [ ] Install Mantine (core, hooks, form, notifications, dates), TanStack Query, React Router, Recharts
-- [ ] Vitest + jsdom + React Testing Library + user-event + jest-dom + MSW; `test/setup.ts`, `test/render.tsx`, `test/handlers.ts`, `test/fixtures.ts`
-- [ ] Vite proxy `/api` → `http://localhost:3000`
-- [ ] App shell with navigation (Insights, Employees) and routes
-- [ ] **TDD**: `formatMoney` (currency symbol/grouping per currency, JPY no decimals)
-- [ ] **TDD**: API client (query-string building, throws typed error with server message)
+- [x] `npm create vite@latest frontend -- --template react-ts`, ESLint + Prettier
+- [x] Install Mantine (core, hooks, form, notifications, dates), TanStack Query, React Router, Recharts
+- [x] Vitest + jsdom + React Testing Library + user-event + jest-dom + MSW; `test/setup.ts`, `test/render.tsx`, `test/handlers.ts`, `test/fixtures.ts`
+- [x] Vite proxy `/api` → `http://localhost:3000`
+- [x] App shell with navigation (Insights, Employees) and routes
+- [x] **TDD**: `formatMoney` (currency symbol/grouping per currency, JPY no decimals)
+- [x] **TDD**: API client (query-string building, throws typed error with server message)
 
 ## Phase 8 — Frontend: employees
-- [ ] **TDD**: Employees page lists rows from API with pagination
-- [ ] **TDD**: debounced search and filters send correct query params
-- [ ] **TDD**: salary sort enabled only when a country is selected
-- [ ] **TDD**: Add employee form — validation, submit payload, success notification, list refresh
+- [ ] **TDD**: Employees page lists rows from API with pagination *(Batch 1 red written)*
+- [ ] **TDD**: debounced search and filters send correct query params *(Batch 1 red written)*
+- [ ] **TDD**: salary sort enabled only when a country is selected *(Batch 1 red written)*
+- [ ] **TDD**: Add employee form — validation, submit payload, success notification, list refresh *(Batch 1 red written)*
 - [ ] **TDD**: Employee detail page — details + salary history newest first
 - [ ] **TDD**: Edit employee (non-salary fields; country read-only)
 - [ ] **TDD**: Change salary modal — reason required, submits, shows server error, history refreshes

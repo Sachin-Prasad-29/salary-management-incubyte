@@ -58,3 +58,8 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > Before Phase 8: use this UXMagic UI design as the live application style — frames Insights `6b143739d2f810736683a5c3`, Employees `…a5c7`, Employee Detail `…a5cb`. Match with Mantine; follow this style for any UI components.
 
 → Pulled frames via UXMagic MCP; locked tokens into `theme.ts`, restyled AppShell to the left-nav design, recorded D-25; noted mock-only extras (Export, Manage columns, fake deltas) we will not build.
+
+**12.**
+> Lets start with Phase 8 — before proceeding tell me the steps you will follow.
+
+→ Outlined Phase 8 batch-TDD plan (employees list → detail → forms/modals), commit checkpoints, UXMagic styling constraints, and waited for go-ahead.
