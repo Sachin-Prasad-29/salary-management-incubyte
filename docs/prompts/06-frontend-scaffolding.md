@@ -53,3 +53,8 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > Fix buildQuery encoding assertion (expected %20, got +).
 
 → Aligned test with URLSearchParams form-urlencoded space encoding (`+`); full frontend suite green.
+
+**11.**
+> Before Phase 8: use this UXMagic UI design as the live application style — frames Insights `6b143739d2f810736683a5c3`, Employees `…a5c7`, Employee Detail `…a5cb`. Match with Mantine; follow this style for any UI components.
+
+→ Pulled frames via UXMagic MCP; locked tokens into `theme.ts`, restyled AppShell to the left-nav design, recorded D-25; noted mock-only extras (Export, Manage columns, fake deltas) we will not build.

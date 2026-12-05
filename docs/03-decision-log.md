@@ -28,6 +28,7 @@ Lightweight architecture decision records. Each entry: **context → decision �
 | D-22 | Migrations listed explicitly; test DB auto-migrates | Data / Testing |
 | D-23 | Built-in `gen_random_uuid()` instead of `uuid-ossp` | Data |
 | D-24 | Swagger: CLI plugin for bodies/responses, explicit decorators for query params | API docs |
+| D-25 | UI look-and-feel from UXMagic; implement with Mantine theme tokens | Frontend |
 
 ---
 
@@ -150,3 +151,8 @@ Lightweight architecture decision records. Each entry: **context → decision �
 - **Context**: The `@nestjs/swagger` CLI plugin generates schemas from DTO/entity types and JSDoc at build time. In `nest start --watch`, a DTO file recompiled incrementally loses that generated metadata, so query parameters silently vanished from Swagger UI (seen on `GET /insights/by-job-title` and `GET /employees`).
 - **Decision**: Query DTOs (`ListEmployeesQueryDto`, `JobTitleInsightsQueryDto`) declare `@ApiProperty`/`@ApiPropertyOptional` explicitly (description, enum, default, required). Request bodies and responses keep using the plugin with JSDoc. After editing a body/response DTO during `start:dev`, restart the dev server to refresh its schema.
 - **Trade-offs**: Some duplication between validation and Swagger decorators on query DTOs, in exchange for docs that never disappear for the parameters users type into Swagger UI.
+
+### D-25 — UXMagic design system, mapped to Mantine
+- **Context**: Before Phase 8 we needed an agreed look-and-feel. Three UXMagic frames define Insights, Employees, and Employee Detail (ids `6b143739d2f810736683a5c3`, `…a5c7`, `…a5cb`).
+- **Decision**: Treat those frames as the visual source of truth. Implement with **Mantine** (not raw Tailwind from the export): tokens live in `frontend/src/theme.ts` (navy primary `#1F3A5F`, teal accent `#0F766E`, page bg `#F6F8FA`, light theme, Inter + JetBrains Mono, 8px radius). Layout is a left sidebar AppShell matching the frames. Decorative mock-only extras (Export report, Manage columns, fabricated QoQ deltas) stay out of scope unless the API supports them.
+- **Trade-offs**: Pixel-perfect Tailwind markup would be faster to paste but fights Mantine and our TDD plan. Theme mapping is “visually close,” not a 1:1 HTML port. MSW stays on **v2** for Vitest (MSW 3 + current jsdom/undici failed to boot workers on this toolchain).

@@ -1,1 +1,11 @@
-/* App styles come from Mantine. Keep this file for any global overrides later. */
+/* Global resets; colours/type come from the Mantine theme (UXMagic ACME tokens). */
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f6f8fa;
+}
