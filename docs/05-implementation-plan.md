@@ -93,6 +93,8 @@ Done as one batch (red → green → refine). Integration tests use a 6-employee
 - [ ] Refine (if needed)
 
 ## Phase 6 — Meta & seed
+Same batch flow (red → green → refine). Specs: `seed/random.spec.ts`, `seed/generate-employees.spec.ts` (unit), `test/meta.e2e-spec.ts`, `test/seed.e2e-spec.ts` (e2e).
+- [x] **Red**: all Phase 6 specs written and failing
 - [ ] `GET /meta/filters` (countries from config; departments, job titles via `DISTINCT`)
 - [ ] Seed reference data: job titles with USD bands, departments, country multipliers
 - [ ] **TDD**: `generate-employees.ts` (count, uniqueness, currency, bands, history consistency, determinism)

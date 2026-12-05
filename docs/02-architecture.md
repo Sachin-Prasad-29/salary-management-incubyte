@@ -62,7 +62,9 @@ backend/
 │       ├── reference/                # job titles + salary bands, departments, country multipliers
 │       ├── generate-employees.ts     # PURE function: (seed, count) -> employees + history rows
 │       ├── generate-employees.spec.ts # count, uniqueness, currency/country match, salary bands, history consistency
-│       └── run-seed.ts               # thin runner: truncate, batch insert in a transaction
+│       ├── random.ts (+ .spec.ts)    # seeded PRNG: next, int, pick, weightedPick, uuid
+│       ├── seed-database.ts          # truncate + batch insert in one transaction (e2e-tested)
+│       └── run-seed.ts               # thin CLI runner: npm run seed
 └── test/                             # integration tests against salary_management_test DB
     ├── jest-e2e.json
     ├── utils/
@@ -71,7 +73,9 @@ backend/
     ├── employees.e2e-spec.ts         # CRUD, pagination, search, filters, sort, validation errors
     ├── salary.e2e-spec.ts            # salary change + history (transactional, ordering)
     ├── insights.e2e-spec.ts          # aggregation correctness on a small known dataset
-    └── meta-health.e2e-spec.ts
+    ├── meta.e2e-spec.ts              # filter options (config countries + DISTINCT departments/titles)
+    ├── seed.e2e-spec.ts              # seedDatabase: counts, batching, replace, atomicity
+    └── health.e2e-spec.ts
 ```
 
 Insights correctness is verified mainly in `insights.e2e-spec.ts`: insert a small, hand-calculable dataset (e.g. 5 employees across 2 countries) and assert exact min/max/avg/median and USD totals. Mocking SQL in unit tests would prove nothing about the queries.
@@ -289,10 +293,11 @@ frontend/
 ## 6. Seeding
 
 - `npm run seed` (backend) → truncates `salary_history` and `employees`, then inserts 10,000 employees and their history in batches of ~1,000 inside one transaction.
-- `generate-employees.ts` is a **pure, deterministic** function (fixed faker seed, fixed reference "today" date) → unit-tested.
+- `generate-employees.ts` is a **pure, deterministic** function (seeded PRNG in `random.ts`, per-country name lists, fixed reference "today" date) → unit-tested.
 - Salary = job-title base band (USD) × country multiplier, converted to local currency, with seeded random spread. This produces meaningful insights rather than noise.
 - Each employee gets an "Initial salary" history row at hire date plus 0–3 later raises (`Annual appraisal`, `Promotion`, `Market adjustment`); the latest history entry always equals the current salary.
-- Employee codes `EMP-00001…EMP-10000` and emails derived from name + code guarantee uniqueness.
+- Employee codes `EMP-00001…EMP-10000`; emails are `first.last@acme.com`, with a numeric suffix on collision, so they stay unique.
+- `seed-database.ts` does the inserts (truncate + batches in one transaction, so a failed seed leaves existing data untouched) and is e2e-tested against the test DB; `run-seed.ts` only wires it to the CLI data source.
 
 ## 7. Configuration
 

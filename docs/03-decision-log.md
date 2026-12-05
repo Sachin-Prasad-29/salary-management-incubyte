@@ -113,8 +113,8 @@ Lightweight architecture decision records. Each entry: **context → decision �
 
 ### D-17 — Deterministic, generated seed data
 - **Context**: Need 10,000 realistic employees; Excel import is out of scope.
-- **Decision**: `generate-employees.ts` is a pure function `(seed, count) → employees + history` using a fixed faker seed and a fixed reference date. Salaries come from per-job-title USD bands × country multiplier, converted to local currency, so insights show meaningful patterns. The runner truncates and batch-inserts (~1,000 rows per batch) in one transaction.
-- **Trade-offs**: Synthetic data. Determinism makes demos and tests reproducible; the generator itself is unit-tested.
+- **Decision**: `generate-employees.ts` is a pure function `(seed, count) → employees + history` using a small seeded PRNG (`seed/random.ts`, no faker dependency) with per-country first/last name lists and a fixed reference date. Salaries come from per-job-title USD bands × country multiplier, converted to local currency, so insights show meaningful patterns. The runner truncates and batch-inserts (~1,000 rows per batch) in one transaction.
+- **Trade-offs**: Synthetic data. Determinism makes demos and tests reproducible; the generator itself is unit-tested. A hand-rolled PRNG plus curated name lists avoids an extra (ESM-only) dependency and gives country-appropriate names; the cost is a smaller name variety than faker.
 
 ### D-18 — Real Postgres test database for integration tests
 - **Context**: Most risk lives in SQL (filters, aggregations, transactions). Mocking the database would test the mocks.
