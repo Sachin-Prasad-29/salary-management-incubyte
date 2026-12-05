@@ -1,0 +1,134 @@
+# Implementation Plan
+
+**Source of truth for progress.** Tick boxes as work completes. Each feature slice follows Red → Green → Refactor from [`04-testing-strategy.md`](./04-testing-strategy.md); the user commits at each checkpoint (agents remind, never commit).
+
+## How to resume in a new chat
+
+1. Read `AGENTS.md`, then this file.
+2. Find the first unticked item; read the linked section of `02-architecture.md` for the contract.
+3. Run `git log --oneline` to confirm where the last commit landed.
+4. Continue with the next failing test.
+
+## Timebox (one day, ~11 hours)
+
+| Phase | Estimate | Cumulative |
+|---|---|---|
+| 0. Documentation | 1.0h | 1.0h |
+| 1. Backend scaffolding | 0.75h | 1.75h |
+| 2. Data model & reference data | 0.75h | 2.5h |
+| 3. Employees API | 1.5h | 4.0h |
+| 4. Salary changes & history | 0.75h | 4.75h |
+| 5. Insights API | 1.25h | 6.0h |
+| 6. Meta & seed | 1.0h | 7.0h |
+| 7. Frontend scaffolding | 0.5h | 7.5h |
+| 8. Frontend: employees | 1.5h | 9.0h |
+| 9. Frontend: insights | 1.0h | 10.0h |
+| 10. Playwright E2E | 0.5h | 10.5h |
+| 11. Wrap-up (README, AI doc, demo) | 0.5h | 11.0h |
+
+**If behind schedule, cut in this order**: by-department chart → Playwright journey 3 → employee delete in UI → sorting UI → by-job-title chart (keep table).
+
+---
+
+## Phase 0 — Documentation
+- [x] `AGENTS.md`
+- [x] `docs/01-requirements.md`
+- [x] `docs/02-architecture.md`
+- [x] `docs/03-decision-log.md`
+- [x] `docs/04-testing-strategy.md`
+- [x] `docs/05-implementation-plan.md`
+- [ ] `docs/06-ai-usage.md` (started now, updated throughout)
+
+## Phase 1 — Backend scaffolding
+- [ ] Root `.gitignore` (node_modules, dist, coverage, `.env`, Playwright reports)
+- [ ] `nest new backend --skip-git --package-manager npm`, strict TypeScript, ESLint + Prettier
+- [ ] Install `@nestjs/config`, `@nestjs/typeorm`, `typeorm`, `pg`, `class-validator`, `class-transformer`, `@nestjs/swagger`
+- [ ] `.env.example` + local `.env` (port 5431, `salary_management`, `salary_management_test`)
+- [ ] Create both databases in the Docker Postgres
+- [ ] Global `/api` prefix, `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`), Swagger at `/api/docs`
+- [ ] `test/utils/test-app.ts` (boots app against test DB) + `jest-e2e.json`
+- [ ] **TDD**: `GET /api/health` returns `{ status: "ok", database: "up" }`
+- Commit checkpoints: `chore: scaffold NestJS backend` → `chore: configure TypeORM, env and validation` → `test: health endpoint` → `feat: health endpoint with database check`
+
+## Phase 2 — Data model & reference data
+- [ ] **TDD**: decimal transformer (string ↔ number, null-safe)
+- [ ] **TDD**: reference data — every country has a currency, every currency has a USD rate, lookup by country code
+- [ ] `Employee` and `SalaryHistory` entities (columns, indexes, cascade)
+- [ ] `data-source.ts` + scripts `migration:generate`, `migration:run`, `migration:revert`
+- [ ] Initial migration generated and run on both DBs
+- [ ] `test/utils/factories.ts` (build/insert employee with defaults)
+- Commit checkpoints: `test/feat: decimal transformer` → `test/feat: reference data` → `feat: employee and salary history entities with initial migration`
+
+## Phase 3 — Employees API
+Each bullet = one Red → Green (→ Refactor) slice.
+- [ ] `POST /employees` creates employee, derives currency, writes "Initial salary" history
+- [ ] `POST` validation errors → 400 (DTO spec + e2e)
+- [ ] `POST` duplicate code/email → 409
+- [ ] `GET /employees/:id` returns employee; unknown id → 404; invalid uuid → 400
+- [ ] `GET /employees` paginated with `meta`; `limit` capped at 100; deterministic default sort
+- [ ] `GET /employees` search (name/email/code, case-insensitive)
+- [ ] `GET /employees` filters (country, department, jobTitle; combinable)
+- [ ] `GET /employees` sorting (whitelist; unknown `sortBy` → 400)
+- [ ] `PATCH /employees/:id` updates non-salary fields; rejects `salary` / `country` → 400
+- [ ] `DELETE /employees/:id` → 204, history cascades; unknown → 404
+
+## Phase 4 — Salary changes & history
+- [ ] `PATCH /employees/:id/salary` updates salary and writes history (previous, new, currency, reason, effectiveDate)
+- [ ] Validation: reason required (3–200), `newSalary` > 0, unchanged salary → 400
+- [ ] Update + history insert in one transaction (service unit test asserts both use the same transaction manager)
+- [ ] `GET /employees/:id/salary-history` newest first; unknown employee → 404
+
+## Phase 5 — Insights API
+Integration tests use a small hand-calculable dataset and test-controlled exchange rates.
+- [ ] **TDD**: `usd-conversion.ts` builds parameterised rates CTE + rounding helper
+- [ ] `GET /insights/summary`
+- [ ] `GET /insights/by-country`
+- [ ] `GET /insights/by-job-title?country=` (`country` required → 400 if missing/unsupported)
+- [ ] `GET /insights/by-department`
+- [ ] Empty DB returns zeros / empty arrays
+
+## Phase 6 — Meta & seed
+- [ ] `GET /meta/filters` (countries from config; departments, job titles via `DISTINCT`)
+- [ ] Seed reference data: job titles with USD bands, departments, country multipliers
+- [ ] **TDD**: `generate-employees.ts` (count, uniqueness, currency, bands, history consistency, determinism)
+- [ ] `run-seed.ts`: truncate + batch insert in one transaction; `npm run seed`
+- [ ] Run seed, sanity-check counts and insight numbers via Swagger; note timing in `02-architecture.md` §8
+
+## Phase 7 — Frontend scaffolding
+- [ ] `npm create vite@latest frontend -- --template react-ts`, ESLint + Prettier
+- [ ] Install Mantine (core, hooks, form, notifications, dates), TanStack Query, React Router, Recharts
+- [ ] Vitest + jsdom + React Testing Library + user-event + jest-dom + MSW; `test/setup.ts`, `test/render.tsx`, `test/handlers.ts`, `test/fixtures.ts`
+- [ ] Vite proxy `/api` → `http://localhost:3000`
+- [ ] App shell with navigation (Insights, Employees) and routes
+- [ ] **TDD**: `formatMoney` (currency symbol/grouping per currency, JPY no decimals)
+- [ ] **TDD**: API client (query-string building, throws typed error with server message)
+
+## Phase 8 — Frontend: employees
+- [ ] **TDD**: Employees page lists rows from API with pagination
+- [ ] **TDD**: debounced search and filters send correct query params
+- [ ] **TDD**: salary sort enabled only when a country is selected
+- [ ] **TDD**: Add employee form — validation, submit payload, success notification, list refresh
+- [ ] **TDD**: Employee detail page — details + salary history newest first
+- [ ] **TDD**: Edit employee (non-salary fields; country read-only)
+- [ ] **TDD**: Change salary modal — reason required, submits, shows server error, history refreshes
+- [ ] Delete employee with confirmation
+
+## Phase 9 — Frontend: insights
+- [ ] **TDD**: Summary cards (headcount, countries, total/avg/median USD, rates as-of)
+- [ ] **TDD**: By-country table (local currency) + USD average bar chart
+- [ ] **TDD**: By-job-title table for selected country
+- [ ] By-department chart
+
+## Phase 10 — Playwright E2E
+- [ ] Install Playwright, config with `webServer` for backend + frontend
+- [ ] Journey 1: search → open employee → change salary → history updated
+- [ ] Journey 2: insights dashboard shows 10,000 headcount and country rows
+- [ ] Journey 3: add employee → find via search
+
+## Phase 11 — Wrap-up
+- [ ] Root `README.md`: overview, prerequisites, setup, run, seed, test commands, links to docs, screenshots
+- [ ] Finalise `docs/06-ai-usage.md`
+- [ ] Update decision log with anything that changed during build
+- [ ] Optional: GitHub Actions workflow (lint + unit + integration with Postgres service + frontend tests)
+- [ ] Record demo video; link it in README
+- [ ] Final review of commit history; share repo link

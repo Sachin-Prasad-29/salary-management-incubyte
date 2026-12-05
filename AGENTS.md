@@ -90,19 +90,9 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 | `docs/02-architecture.md` | System diagram, modules, data model, API contract | Draft done |
 | `docs/03-decision-log.md` | Decisions with context and trade-offs | Draft done |
 | `docs/04-testing-strategy.md` | Test layers, tools, TDD workflow, test backlog | Draft done |
-| `docs/05-implementation-plan.md` | Phased checklist — **source of truth for progress** | Not started |
+| `docs/05-implementation-plan.md` | Phased checklist — **source of truth for progress** | Done (tick items as you go) |
 | `docs/06-ai-usage.md` | How AI tools were used, key prompts | Not started |
 
 ## Current status
 
-- [x] Repo created and cloned (empty, branch `master`, remote on GitHub)
-- [x] Scope and stack agreed in discussion
-- [x] `AGENTS.md` written
-- [ ] Documentation (requirements → architecture → decision log → testing strategy → implementation plan → AI usage)
-- [ ] Backend scaffolding
-- [ ] Backend features (TDD)
-- [ ] Seed script
-- [ ] Frontend scaffolding
-- [ ] Frontend features (TDD)
-- [ ] Playwright E2E
-- [ ] README and demo video
+Progress is tracked **only** in [`docs/05-implementation-plan.md`](docs/05-implementation-plan.md) — find the first unticked item there. Also check `git log --oneline` for the latest commit.
