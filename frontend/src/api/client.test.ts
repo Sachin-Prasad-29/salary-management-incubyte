@@ -17,7 +17,8 @@ describe('buildQuery', () => {
   });
 
   it('encodes special characters', () => {
-    expect(buildQuery({ search: 'a & b' })).toBe('search=a%20%26%20b');
+    // URLSearchParams uses application/x-www-form-urlencoded: space → '+'
+    expect(buildQuery({ search: 'a & b' })).toBe('search=a+%26+b');
   });
 });
 
@@ -37,8 +38,9 @@ describe('apiFetch', () => {
       ),
     );
 
-    const err = await apiFetch('/employees/missing').catch((e) => e);
+    const err = await apiFetch('/employees/missing').catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiError);
+    if (!(err instanceof ApiError)) throw err;
     expect(err.statusCode).toBe(404);
     expect(err.message).toBe('Employee not found');
   });
@@ -57,8 +59,11 @@ describe('apiFetch', () => {
       ),
     );
 
-    const err = await apiFetch('/employees', { method: 'POST', body: '{}' }).catch((e) => e);
+    const err = await apiFetch('/employees', { method: 'POST', body: '{}' }).catch(
+      (e: unknown) => e,
+    );
     expect(err).toBeInstanceOf(ApiError);
+    if (!(err instanceof ApiError)) throw err;
     expect(err.message).toBe('email must be an email; salary must be a positive number');
   });
 });
