@@ -32,7 +32,7 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 
 ## Local environment
 
-- Node 22, npm 10.
+- **Node 26** (pinned in `.nvmrc`; run `nvm use`). Jest needs Node ≥ 24.9 to load the ESM-only NestJS 12 packages — on Node 22 tests fail with "Must use import to load ES Module".
 - PostgreSQL runs in an existing Docker container `postgres-con` (image `postgres:latest`).
   - Host port **5431** (not 5432) → container 5432.
   - User `postgres`, default DB `mydb`. Password is not committed; put it in `backend/.env`.
