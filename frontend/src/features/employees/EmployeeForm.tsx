@@ -1,5 +1,6 @@
 import { Button, Group, Select, SimpleGrid, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import type { CreateEmployeeInput, UpdateEmployeeInput } from '../../api/types';
 
 export type EmployeeFormValues = {
   employeeCode: string;
@@ -15,17 +16,7 @@ export type EmployeeFormValues = {
 
 export type EmployeeFormProps = {
   mode: 'create' | 'edit';
-  onSubmit: (values: {
-    employeeCode: string;
-    fullName: string;
-    email: string;
-    jobTitle: string;
-    department: string;
-    country: string;
-    employmentType: string;
-    hireDate: string;
-    salary: number;
-  }) => void | Promise<void>;
+  onSubmit: (values: CreateEmployeeInput | UpdateEmployeeInput) => void | Promise<void>;
   onCancel?: () => void;
   countries: { code: string; name: string; currency?: string }[];
   departments: string[];
@@ -99,16 +90,29 @@ export function EmployeeForm({
     <form
       aria-label="Employee form"
       onSubmit={form.onSubmit(async (values) => {
+        if (isCreate) {
+          await onSubmit({
+            employeeCode: values.employeeCode.trim(),
+            fullName: values.fullName.trim(),
+            email: values.email.trim(),
+            jobTitle: values.jobTitle.trim(),
+            department: values.department.trim(),
+            country: values.country,
+            employmentType: values.employmentType,
+            hireDate: values.hireDate,
+            salary: Number(values.salary),
+          });
+          return;
+        }
+
         await onSubmit({
           employeeCode: values.employeeCode.trim(),
           fullName: values.fullName.trim(),
           email: values.email.trim(),
           jobTitle: values.jobTitle.trim(),
           department: values.department.trim(),
-          country: values.country,
           employmentType: values.employmentType,
           hireDate: values.hireDate,
-          salary: Number(values.salary),
         });
       })}
     >

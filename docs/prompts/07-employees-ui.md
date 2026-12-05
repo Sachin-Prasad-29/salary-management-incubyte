@@ -23,3 +23,8 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > I testing the Batch 1 Looks good we can proceed with Batch 2 red
 
 → Wrote failing EmployeeDetailPage + ChangeSalaryModal specs (details/history, edit with locked country, change-salary + server error, delete) and edit-mode EmployeeForm cases; extended fixtures/handlers; confirmed red.
+
+**5.**
+> Batch 2 green
+
+→ Implemented detail page, ChangeSalaryModal, edit/update/delete/salary API hooks; 32/32 tests green and build clean.

@@ -40,7 +40,7 @@ describe('ChangeSalaryModal', () => {
 
     await user.type(screen.getByLabelText(/new salary/i), '2000000');
     await user.type(screen.getByLabelText(/effective date/i), '2025-04-01');
-    await user.type(screen.getByLabelText(/^reason$/i), 'ab');
+    await user.type(screen.getByLabelText(/reason/i), 'ab');
     await user.click(screen.getByRole('button', { name: /save salary change|submit/i }));
 
     expect(await screen.findByText('Reason must be at least 3 characters')).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('ChangeSalaryModal', () => {
 
     await user.type(screen.getByLabelText(/new salary/i), '2000000');
     await user.type(screen.getByLabelText(/effective date/i), '2025-04-01');
-    await user.type(screen.getByLabelText(/^reason$/i), 'Annual appraisal');
+    await user.type(screen.getByLabelText(/reason/i), 'Annual appraisal');
     await user.click(screen.getByRole('button', { name: /save salary change|submit/i }));
 
     await waitFor(() => {

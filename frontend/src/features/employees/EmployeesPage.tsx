@@ -17,6 +17,7 @@ import { notifications } from '@mantine/notifications';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../../api/client';
+import type { CreateEmployeeInput } from '../../api/types';
 import { formatMoney } from '../../lib/formatMoney';
 import { EmployeeForm } from './EmployeeForm';
 import { useCreateEmployee } from './hooks/useCreateEmployee';
@@ -294,7 +295,7 @@ export function EmployeesPage() {
           onCancel={closeAdd}
           onSubmit={async (values) => {
             try {
-              await createEmployee.mutateAsync(values);
+              await createEmployee.mutateAsync(values as CreateEmployeeInput);
               notifications.show({
                 color: 'teal',
                 title: 'Success',

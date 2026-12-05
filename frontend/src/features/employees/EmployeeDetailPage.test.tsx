@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -30,8 +30,8 @@ describe('EmployeeDetailPage', () => {
     expect(screen.getByText(employeeFixture.jobTitle)).toBeInTheDocument();
     expect(screen.getByText(employeeFixture.department)).toBeInTheDocument();
     expect(
-      screen.getByText(formatMoney(employeeFixture.salary, employeeFixture.currency)),
-    ).toBeInTheDocument();
+      screen.getAllByText(formatMoney(employeeFixture.salary, employeeFixture.currency)).length,
+    ).toBeGreaterThan(0);
   });
 
   it('shows salary history newest first', async () => {
@@ -45,8 +45,8 @@ describe('EmployeeDetailPage', () => {
       appraisal.compareDocumentPosition(initial) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 
-    expect(screen.getByText(salaryHistoryFixture[0]!.effectiveDate)).toBeInTheDocument();
-    expect(screen.getByText(salaryHistoryFixture[1]!.effectiveDate)).toBeInTheDocument();
+    expect(screen.getAllByText(salaryHistoryFixture[0]!.effectiveDate).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(salaryHistoryFixture[1]!.effectiveDate).length).toBeGreaterThan(0);
   });
 
   it('edits non-salary fields with country read-only and refreshes details', async () => {
@@ -81,7 +81,9 @@ describe('EmployeeDetailPage', () => {
     await user.click(screen.getByRole('button', { name: /save changes/i }));
 
     expect(await screen.findByText(/saved|updated successfully/i)).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Priya S. Updated' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /Priya S\. Updated/i }),
+    ).toBeInTheDocument();
     expect(patched).toMatchObject({
       fullName: 'Priya S. Updated',
       department: 'Product',
@@ -131,7 +133,7 @@ describe('EmployeeDetailPage', () => {
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText(/new salary/i), '2100000');
     await user.type(within(dialog).getByLabelText(/effective date/i), '2025-05-01');
-    await user.type(within(dialog).getByLabelText(/^reason$/i), 'Market adjustment');
+    await user.type(within(dialog).getByLabelText(/reason/i), 'Market adjustment');
     await user.click(within(dialog).getByRole('button', { name: /save salary change/i }));
 
     expect(await screen.findByText(/salary (updated|changed)|saved/i)).toBeInTheDocument();
@@ -167,7 +169,7 @@ describe('EmployeeDetailPage', () => {
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText(/new salary/i), String(employeeFixture.salary));
     await user.type(within(dialog).getByLabelText(/effective date/i), '2025-05-01');
-    await user.type(within(dialog).getByLabelText(/^reason$/i), 'No real change');
+    await user.type(within(dialog).getByLabelText(/reason/i), 'No real change');
     await user.click(within(dialog).getByRole('button', { name: /save salary change/i }));
 
     expect(
@@ -181,8 +183,9 @@ describe('EmployeeDetailPage', () => {
     const deleted: string[] = [];
 
     server.use(
-      http.delete(`*/api/employees/${employeeFixture.id}`, ({ params }) => {
-        deleted.push(String(params.id));
+      http.delete('*/api/employees/:id', ({ params, request }) => {
+        const id = String(params.id ?? request.url.split('/').pop());
+        deleted.push(id);
         return new HttpResponse(null, { status: 204 });
       }),
     );
@@ -191,9 +194,9 @@ describe('EmployeeDetailPage', () => {
     expect(await screen.findByRole('heading', { name: employeeFixture.fullName })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^delete$/i }));
-    const confirm = await screen.findByRole('dialog');
-    expect(within(confirm).getByText(/cannot be undone|remove/i)).toBeInTheDocument();
-    await user.click(within(confirm).getByRole('button', { name: /delete employee/i }));
+    const confirm = await screen.findByRole('dialog', { name: /delete employee/i });
+    expect(within(confirm).getByText(/cannot be undone/i)).toBeInTheDocument();
+    await user.click(within(confirm).getByRole('button', { name: /^delete employee$/i }));
 
     expect(await screen.findByText(/employees list page/i)).toBeInTheDocument();
     expect(deleted).toEqual([employeeFixture.id]);

@@ -40,6 +40,32 @@ export type CreateEmployeeInput = {
   salary: number;
 };
 
+export type UpdateEmployeeInput = {
+  employeeCode?: string;
+  fullName?: string;
+  email?: string;
+  jobTitle?: string;
+  department?: string;
+  employmentType?: string;
+  hireDate?: string;
+};
+
+export type ChangeSalaryInput = {
+  newSalary: number;
+  reason: string;
+  effectiveDate: string;
+};
+
+export type SalaryHistoryEntry = {
+  id: string;
+  previousSalary: number | null;
+  newSalary: number;
+  currency: string;
+  effectiveDate: string;
+  reason: string;
+  changedAt: string;
+};
+
 export type ListEmployeesParams = {
   page?: number;
   limit?: number;

@@ -65,3 +65,4 @@ Append one entry per phase: what the AI did, what I reviewed or corrected, anyth
 | 6. Meta & seed | Replaced faker with a seeded PRNG + per-country name lists (no new dependency); specs for generator invariants (bands, history chain, determinism) and an atomic, batched `seedDatabase` e2e-tested against the real DB. 10k seed in ~1.5 s | Reviewed the red specs before green; sanity-checked seeded insights |
 | 7. Frontend scaffolding | Vite/Mantine/Vitest/MSW scaffold, UXMagic theme → Mantine tokens (D-25), `formatMoney` + API client TDD | Chose ESLint (not oxlint); brought UXMagic frames; commits by hand |
 | 8. Employees UI (Batch 1) | Red specs then green: list/pagination/filters/salary-sort gate/add form; Select test helpers for Mantine 9 | Reviewed red before green; commits by hand |
+| 8. Employees UI (Batch 2) | Detail/history/edit/change-salary/delete red then green; fixed query invalidation so detail cache isn’t clobbered | Reviewed and committed |
