@@ -83,13 +83,14 @@ Done as one batch (all specs red → all green → refine), together with Phase 
 - [x] Refine: Swagger CLI plugin (DTO/query/response schemas, descriptions, examples, error responses), lint warnings fixed; extra test cases judged unnecessary
 
 ## Phase 5 — Insights API
-Integration tests use a small hand-calculable dataset and test-controlled exchange rates.
-- [ ] **TDD**: `usd-conversion.ts` builds parameterised rates CTE + rounding helper
-- [ ] `GET /insights/summary`
-- [ ] `GET /insights/by-country`
-- [ ] `GET /insights/by-job-title?country=` (`country` required → 400 if missing/unsupported)
-- [ ] `GET /insights/by-department`
-- [ ] Empty DB returns zeros / empty arrays
+Done as one batch (red → green → refine). Integration tests use a 6-employee, 3-country hand-calculable dataset and test-controlled exchange rates (injected via `EXCHANGE_RATES_TOKEN`). Responses are ordered by country code / job title / department name.
+- [x] **TDD**: `usd-conversion.ts` builds parameterised rates CTE + rounding helper
+- [x] `GET /insights/summary`
+- [x] `GET /insights/by-country`
+- [x] `GET /insights/by-job-title?country=` (`country` required → 400 if missing/unsupported)
+- [x] `GET /insights/by-department`
+- [x] Empty DB returns zeros / empty arrays
+- [ ] Refine (if needed)
 
 ## Phase 6 — Meta & seed
 - [ ] `GET /meta/filters` (countries from config; departments, job titles via `DISTINCT`)
