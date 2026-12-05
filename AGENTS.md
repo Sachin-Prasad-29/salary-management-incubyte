@@ -73,7 +73,7 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 - **The user makes all commits themselves.** Agents must not run `git commit`. Instead, at every logical checkpoint (e.g. after a failing test is written, after it passes, after a doc is finished), **remind the user to commit** and suggest the exact `git add` / `git commit -m "..."` commands.
 
 ### Code style
-- TypeScript strict mode, ESLint + Prettier.
+- TypeScript strict mode, Prettier. Backend lints with `oxlint` (NestJS 12 default); NestJS 12 is ESM-only — see `backend/AGENTS.md` for framework-specific notes.
 - Clean, self-explanatory code; comments only for constraints the code cannot express.
 - Validate all input at the API boundary (`class-validator` DTOs).
 

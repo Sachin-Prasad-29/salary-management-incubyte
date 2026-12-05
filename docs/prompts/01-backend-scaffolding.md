@@ -8,3 +8,8 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > I added the .gitignore file, set up the backend Nest application, and installed the packages for config, TypeORM and Swagger. I also set up a .env.example and .env file. Now give me the commands to run for the databases and other setup for Phase 1.
 
 → Reviewed the manual setup, fixed `.gitignore` (it was ignoring `.env.example`), filled `backend/.env.example`, and gave the commands to create the app and test databases.
+
+**2.**
+> The above changes are done and committed; we can move on to complete the phase changes.
+
+→ Wired ConfigModule + TypeORM (test DB chosen via `NODE_ENV=test`, `synchronize: false`), `/api` prefix, strict ValidationPipe, Swagger at `/api/docs`, a `createTestApp` helper, removed the Nest sample code, and wrote the failing `GET /api/health` e2e test; smoke run revealed a wrong DB password in `.env`.
