@@ -26,9 +26,8 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 ├── AGENTS.md            # this file
 ├── README.md            # how to run, for reviewers
 ├── docs/                # requirements, architecture, decisions, plan, AI usage
-├── backend/             # NestJS API
-├── frontend/            # React + Vite app
-└── e2e/                 # Playwright tests (may live in frontend/ instead)
+├── backend/             # NestJS API; unit tests *.spec.ts next to code, integration tests in backend/test/
+└── frontend/            # React + Vite app; tests *.test.tsx next to code, Playwright in frontend/e2e/
 ```
 
 ## Local environment
@@ -87,7 +86,7 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 | File | Purpose | Status |
 |---|---|---|
 | `docs/01-requirements.md` | One-page requirements: goal, persona, scope, out-of-scope with reasoning | Draft done |
-| `docs/02-architecture.md` | System diagram, modules, data model, API contract | Not started |
+| `docs/02-architecture.md` | System diagram, modules, data model, API contract | Draft done |
 | `docs/03-decision-log.md` | Decisions with context and trade-offs | Not started |
 | `docs/04-testing-strategy.md` | Test layers, tools, TDD workflow | Not started |
 | `docs/05-implementation-plan.md` | Phased checklist — **source of truth for progress** | Not started |
