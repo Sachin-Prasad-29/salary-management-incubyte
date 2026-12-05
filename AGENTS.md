@@ -89,7 +89,7 @@ This is an **interview assessment for Incubyte**, built in **one day**. Incubyte
 | `docs/01-requirements.md` | One-page requirements: goal, persona, scope, out-of-scope with reasoning | Draft done |
 | `docs/02-architecture.md` | System diagram, modules, data model, API contract | Draft done |
 | `docs/03-decision-log.md` | Decisions with context and trade-offs | Draft done |
-| `docs/04-testing-strategy.md` | Test layers, tools, TDD workflow | Not started |
+| `docs/04-testing-strategy.md` | Test layers, tools, TDD workflow, test backlog | Draft done |
 | `docs/05-implementation-plan.md` | Phased checklist — **source of truth for progress** | Not started |
 | `docs/06-ai-usage.md` | How AI tools were used, key prompts | Not started |
 
