@@ -13,3 +13,13 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > Step one and step two are done. I changed the password. Now we will move to the next step: making it green and passing all the test cases.
 
 → Verified the history fix, implemented DTOs (trim, strict ISO dates, whitelisted sort, supported countries), service (transactions, unique-violation → 409 with the offending field, ILIKE search with escaped wildcards, deterministic sort with id tie-break, pessimistic lock on salary change) and controller; fixed a missing `reflect-metadata` setup in Jest → 74 unit + 41 e2e green, build OK, 7 lint warnings left for the refine step.
+
+**3.**
+> I checked Swagger: when getting all employees, the pagination fields can't be passed, so fix this. Also provide good documentation in Swagger — properly describe the fields. You can fix the lint warnings as well. If these test cases are good enough for the assignment, we can skip the extra ones.
+
+→ Enabled the `@nestjs/swagger` CLI plugin with comment introspection (query params now appear with defaults/enums), documented DTO and entity fields with descriptions and examples, added a `PaginatedEmployeesDto` response schema, operation summaries and 400/404/409 responses, hid relation fields; removed DTO/class spreads to clear all lint warnings; verified the generated OpenAPI document. Extra tests skipped.
+
+**4.**
+> Looks good, but I want you to add example payloads to the Swagger documents.
+
+→ Added named, ready-to-send request examples (two each) for create employee, update employee and change salary in `employees.swagger-examples.ts`; caught that overriding `@ApiBody` dropped the DTO schemas from the document (dangling `$ref`s) and fixed it with `@ApiExtraModels`.

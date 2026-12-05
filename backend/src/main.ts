@@ -10,6 +10,9 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('ACME Salary Management API')
+    .setDescription(
+      'Manage employee salary data and answer how ACME pays people. Salaries are stored in local currency; org-wide figures use a static USD exchange-rate snapshot.',
+    )
     .setVersion('1.0')
     .build();
   SwaggerModule.setup(

@@ -9,7 +9,7 @@ import { EmployeesService } from './employees.service';
 import { Employee } from './entities/employee.entity';
 import { SalaryHistory } from './entities/salary-history.entity';
 
-const createDto: CreateEmployeeDto = {
+const createDto = {
   employeeCode: 'EMP-10001',
   fullName: 'Priya Sharma',
   email: 'priya.sharma@acme.com',
@@ -19,14 +19,16 @@ const createDto: CreateEmployeeDto = {
   employmentType: 'FULL_TIME',
   hireDate: '2024-01-15',
   salary: 1_500_000,
-};
+} satisfies CreateEmployeeDto;
 
-const existingEmployee = {
-  id: 'employee-1',
-  ...createDto,
-  currency: 'INR',
-  salary: 1_000_000,
-} as Employee;
+function anExistingEmployee(): Employee {
+  return Object.assign(new Employee(), {
+    ...createDto,
+    id: 'employee-1',
+    currency: 'INR',
+    salary: 1_000_000,
+  });
+}
 
 function uniqueViolation(): Error {
   return Object.assign(new Error('duplicate key value'), { code: '23505' });
@@ -115,11 +117,10 @@ describe('EmployeesService', () => {
 
   describe('findOne', () => {
     it('returns the employee', async () => {
-      employeesRepository.findOneBy.mockResolvedValue(existingEmployee);
+      const employee = anExistingEmployee();
+      employeesRepository.findOneBy.mockResolvedValue(employee);
 
-      await expect(service.findOne('employee-1')).resolves.toBe(
-        existingEmployee,
-      );
+      await expect(service.findOne('employee-1')).resolves.toBe(employee);
     });
 
     it('throws NotFoundException for an unknown id', async () => {
@@ -133,7 +134,7 @@ describe('EmployeesService', () => {
 
   describe('update', () => {
     it('saves the changed fields', async () => {
-      employeesRepository.findOneBy.mockResolvedValue({ ...existingEmployee });
+      employeesRepository.findOneBy.mockResolvedValue(anExistingEmployee());
 
       const updated = await service.update('employee-1', {
         jobTitle: 'Senior Software Engineer',
@@ -154,7 +155,7 @@ describe('EmployeesService', () => {
     });
 
     it('throws ConflictException when the new email is already taken', async () => {
-      employeesRepository.findOneBy.mockResolvedValue({ ...existingEmployee });
+      employeesRepository.findOneBy.mockResolvedValue(anExistingEmployee());
       employeesRepository.save.mockRejectedValueOnce(uniqueViolation());
 
       await expect(
@@ -188,7 +189,7 @@ describe('EmployeesService', () => {
     };
 
     it('updates the salary and records the previous and new values in history', async () => {
-      manager.findOne.mockResolvedValue({ ...existingEmployee });
+      manager.findOne.mockResolvedValue(anExistingEmployee());
 
       const updated = await service.changeSalary('employee-1', change);
 
@@ -211,7 +212,7 @@ describe('EmployeesService', () => {
     });
 
     it('performs the update and the history insert in one transaction', async () => {
-      manager.findOne.mockResolvedValue({ ...existingEmployee });
+      manager.findOne.mockResolvedValue(anExistingEmployee());
 
       await service.changeSalary('employee-1', change);
 
@@ -220,7 +221,7 @@ describe('EmployeesService', () => {
     });
 
     it('rejects a change to the current salary', async () => {
-      manager.findOne.mockResolvedValue({ ...existingEmployee });
+      manager.findOne.mockResolvedValue(anExistingEmployee());
 
       await expect(
         service.changeSalary('employee-1', { ...change, newSalary: 1_000_000 }),
@@ -239,7 +240,7 @@ describe('EmployeesService', () => {
 
   describe('getSalaryHistory', () => {
     it('returns the history newest first', async () => {
-      employeesRepository.findOneBy.mockResolvedValue(existingEmployee);
+      employeesRepository.findOneBy.mockResolvedValue(anExistingEmployee());
       salaryHistoryRepository.find.mockResolvedValue([]);
 
       await service.getSalaryHistory('employee-1');

@@ -80,7 +80,7 @@ Done as one batch (all specs red → all green → refine), together with Phase 
 - [x] Update + history insert in one transaction (service unit test asserts both use the same transaction manager)
 - [x] `GET /employees/:id/salary-history` newest first; unknown employee → 404
 
-- [ ] Refine: Swagger schemas for DTOs, lint warnings, any extra test cases
+- [x] Refine: Swagger CLI plugin (DTO/query/response schemas, descriptions, examples, error responses), lint warnings fixed; extra test cases judged unnecessary
 
 ## Phase 5 — Insights API
 Integration tests use a small hand-calculable dataset and test-controlled exchange rates.

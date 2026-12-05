@@ -1,3 +1,4 @@
+import { ApiHideProperty } from '@nestjs/swagger';
 import {
   Column,
   CreateDateColumn,
@@ -20,12 +21,17 @@ export class SalaryHistory {
   @Column({ name: 'employee_id', type: 'uuid' })
   employeeId: string;
 
+  @ApiHideProperty()
   @ManyToOne(() => Employee, (employee) => employee.salaryHistory, {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'employee_id' })
   employee: Relation<Employee>;
 
+  /**
+   * Salary before the change; null for the initial entry.
+   * @example 1500000
+   */
   @Column({
     name: 'previous_salary',
     type: 'numeric',
@@ -36,6 +42,7 @@ export class SalaryHistory {
   })
   previousSalary: number | null;
 
+  /** @example 1800000 */
   @Column({
     name: 'new_salary',
     type: 'numeric',
@@ -45,12 +52,15 @@ export class SalaryHistory {
   })
   newSalary: number;
 
+  /** @example "INR" */
   @Column({ type: 'char', length: 3 })
   currency: string;
 
+  /** @example "2025-04-01" */
   @Column({ name: 'effective_date', type: 'date' })
   effectiveDate: string;
 
+  /** @example "Annual appraisal" */
   @Column({ type: 'varchar', length: 200 })
   reason: string;
 

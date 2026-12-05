@@ -43,10 +43,9 @@ export class EmployeesService {
 
     try {
       return await this.dataSource.transaction(async (manager) => {
-        const employee = await manager.save(
-          Employee,
-          manager.create(Employee, { ...dto, currency }),
-        );
+        const draft = manager.create(Employee, dto);
+        draft.currency = currency;
+        const employee = await manager.save(Employee, draft);
         await manager.save(
           SalaryHistory,
           manager.create(SalaryHistory, {
