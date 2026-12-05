@@ -27,6 +27,7 @@ Lightweight architecture decision records. Each entry: **context â†’ decision â†
 | D-21 | Vite dev proxy instead of CORS; deployment deferred | Infra |
 | D-22 | Migrations listed explicitly; test DB auto-migrates | Data / Testing |
 | D-23 | Built-in `gen_random_uuid()` instead of `uuid-ossp` | Data |
+| D-24 | Swagger: CLI plugin for bodies/responses, explicit decorators for query params | API docs |
 
 ---
 
@@ -144,3 +145,8 @@ Lightweight architecture decision records. Each entry: **context â†’ decision â†
 - **Context**: TypeORM generated `uuid_generate_v4()`, which requires the `uuid-ossp` extension.
 - **Decision**: Use Postgres's built-in `gen_random_uuid()` (PG 13+) and set `uuidExtension: 'pgcrypto'` so future generated migrations stay consistent.
 - **Trade-offs**: Requires Postgres 13+; acceptable (`postgres:latest`).
+
+### D-24 â€” Swagger: CLI plugin for bodies/responses, explicit decorators for query params
+- **Context**: The `@nestjs/swagger` CLI plugin generates schemas from DTO/entity types and JSDoc at build time. In `nest start --watch`, a DTO file recompiled incrementally loses that generated metadata, so query parameters silently vanished from Swagger UI (seen on `GET /insights/by-job-title` and `GET /employees`).
+- **Decision**: Query DTOs (`ListEmployeesQueryDto`, `JobTitleInsightsQueryDto`) declare `@ApiProperty`/`@ApiPropertyOptional` explicitly (description, enum, default, required). Request bodies and responses keep using the plugin with JSDoc. After editing a body/response DTO during `start:dev`, restart the dev server to refresh its schema.
+- **Trade-offs**: Some duplication between validation and Swagger decorators on query DTOs, in exchange for docs that never disappear for the parameters users type into Swagger UI.

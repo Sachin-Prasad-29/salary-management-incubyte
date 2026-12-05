@@ -13,3 +13,8 @@ Tool: Cursor agent (Claude). Prompts are verbatim, lightly cleaned of voice-typi
 > I checked all the tests: they're failing and red, and I already did the commit, so we can move to the next step and create the APIs for all these test cases.
 
 → Implemented the USD helpers, query DTO, documented response DTOs, `InsightsService` (one SQL aggregation per endpoint over an `employee_usd` CTE that converts each salary via a parameterised rates `VALUES` list; `PERCENTILE_CONT` medians; `ROUND` in SQL), controller and module with the rates provider → 84 unit + 51 e2e green on first run; verified build, Swagger schemas and a live call against the dev DB.
+
+**3.**
+> In Swagger, add all the fields. I checked by-job-title and there's no query input to add the country, so if a query param is required, add it in Swagger too.
+
+→ Inspected the live dev server's OpenAPI JSON and found the Swagger CLI plugin's metadata is lost when watch mode recompiles a DTO; made both query DTOs explicit with `@ApiProperty`/`@ApiPropertyOptional` (descriptions, enums, defaults; `country` required on by-job-title; `page`/`limit`/`sortBy`/`sortOrder` correctly optional), verified live, recorded as D-24.
