@@ -62,23 +62,25 @@
 - Commit checkpoints: `test/feat: decimal transformer` → `test/feat: reference data` → `feat: employee and salary history entities with initial migration`
 
 ## Phase 3 — Employees API
-Each bullet = one Red → Green (→ Refactor) slice.
-- [ ] `POST /employees` creates employee, derives currency, writes "Initial salary" history
-- [ ] `POST` validation errors → 400 (DTO spec + e2e)
-- [ ] `POST` duplicate code/email → 409
-- [ ] `GET /employees/:id` returns employee; unknown id → 404; invalid uuid → 400
-- [ ] `GET /employees` paginated with `meta`; `limit` capped at 100; deterministic default sort
-- [ ] `GET /employees` search (name/email/code, case-insensitive)
-- [ ] `GET /employees` filters (country, department, jobTitle; combinable)
-- [ ] `GET /employees` sorting (whitelist; unknown `sortBy` → 400)
-- [ ] `PATCH /employees/:id` updates non-salary fields; rejects `salary` / `country` → 400
-- [ ] `DELETE /employees/:id` → 204, history cascades; unknown → 404
+Done as one batch (all specs red → all green → refine), together with Phase 4. `limit` > 100 is rejected with 400 rather than clamped.
+- [x] `POST /employees` creates employee, derives currency, writes "Initial salary" history
+- [x] `POST` validation errors → 400 (DTO spec + e2e)
+- [x] `POST` duplicate code/email → 409
+- [x] `GET /employees/:id` returns employee; unknown id → 404; invalid uuid → 400
+- [x] `GET /employees` paginated with `meta`; `limit` capped at 100; deterministic default sort
+- [x] `GET /employees` search (name/email/code, case-insensitive)
+- [x] `GET /employees` filters (country, department, jobTitle; combinable)
+- [x] `GET /employees` sorting (whitelist; unknown `sortBy` → 400)
+- [x] `PATCH /employees/:id` updates non-salary fields; rejects `salary` / `country` → 400
+- [x] `DELETE /employees/:id` → 204, history cascades; unknown → 404
 
 ## Phase 4 — Salary changes & history
-- [ ] `PATCH /employees/:id/salary` updates salary and writes history (previous, new, currency, reason, effectiveDate)
-- [ ] Validation: reason required (3–200), `newSalary` > 0, unchanged salary → 400
-- [ ] Update + history insert in one transaction (service unit test asserts both use the same transaction manager)
-- [ ] `GET /employees/:id/salary-history` newest first; unknown employee → 404
+- [x] `PATCH /employees/:id/salary` updates salary and writes history (previous, new, currency, reason, effectiveDate)
+- [x] Validation: reason required (3–200), `newSalary` > 0, unchanged salary → 400
+- [x] Update + history insert in one transaction (service unit test asserts both use the same transaction manager)
+- [x] `GET /employees/:id/salary-history` newest first; unknown employee → 404
+
+- [ ] Refine: Swagger schemas for DTOs, lint warnings, any extra test cases
 
 ## Phase 5 — Insights API
 Integration tests use a small hand-calculable dataset and test-controlled exchange rates.

@@ -100,6 +100,8 @@ refactor: extract history entry creation into a private method
 
 Small slices are preferred: one endpoint behaviour or one UI behaviour at a time. Scaffolding and config changes use `chore:`.
 
+**Batch mode (used from Phase 3 onwards, to fit the one-day timebox):** for a whole feature, write every unit and e2e spec first and commit them red (`test: ...`), then implement until all pass and commit green (`feat: ...`), then a refine pass (`refactor:` / extra `test:`) if needed. Tests still precede code; the slice is a feature instead of a single behaviour.
+
 ## 8. Initial test backlog
 
 A living list of behaviours to drive the implementation. Ticked off in [`05-implementation-plan.md`](./05-implementation-plan.md).

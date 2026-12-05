@@ -15,6 +15,10 @@ export const COUNTRIES: readonly Country[] = [
   { code: 'JP', name: 'Japan', currency: 'JPY' },
 ];
 
+export const COUNTRY_CODES: readonly string[] = COUNTRIES.map(
+  (country) => country.code,
+);
+
 /** Static snapshot (see decision D-03); USD value of one unit of each currency. */
 export const EXCHANGE_RATES: {
   asOf: string;
