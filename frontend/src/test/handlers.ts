@@ -2,6 +2,9 @@ import { http, HttpResponse } from 'msw';
 import {
   employeeFixture,
   employeesListFixture,
+  insightsByCountryFixture,
+  insightsByDepartmentFixture,
+  insightsByJobTitleFixture,
   insightsSummaryFixture,
   metaFiltersFixture,
   salaryHistoryFixture,
@@ -41,4 +44,20 @@ export const handlers = [
   }),
   http.delete(api('/employees/:id'), () => new HttpResponse(null, { status: 204 })),
   http.get(api('/insights/summary'), () => HttpResponse.json(insightsSummaryFixture)),
+  http.get(api('/insights/by-country'), () => HttpResponse.json(insightsByCountryFixture)),
+  http.get(api('/insights/by-job-title'), ({ request }) => {
+    const country = new URL(request.url).searchParams.get('country');
+    if (!country) {
+      return HttpResponse.json(
+        { statusCode: 400, message: 'country should not be empty', error: 'Bad Request' },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({
+      ...insightsByJobTitleFixture,
+      country,
+      currency: country === 'US' ? 'USD' : 'INR',
+    });
+  }),
+  http.get(api('/insights/by-department'), () => HttpResponse.json(insightsByDepartmentFixture)),
 ];

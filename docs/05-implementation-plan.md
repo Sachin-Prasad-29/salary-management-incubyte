@@ -122,10 +122,10 @@ Same batch flow (red → green → refine). Specs: `seed/random.spec.ts`, `seed/
 - [x] Delete employee with confirmation
 
 ## Phase 9 — Frontend: insights
-- [ ] **TDD**: Summary cards (headcount, countries, total/avg/median USD, rates as-of)
-- [ ] **TDD**: By-country table (local currency) + USD average bar chart
-- [ ] **TDD**: By-job-title table for selected country
-- [ ] By-department chart
+- [ ] **TDD**: Summary cards (headcount, countries, total/avg/median USD, rates as-of) *(red written)*
+- [ ] **TDD**: By-country table (local currency) + USD average bar chart *(red written)*
+- [ ] **TDD**: By-job-title table for selected country *(red written)*
+- [ ] By-department chart *(red written)*
 
 ## Phase 10 — Playwright E2E
 - [ ] Install Playwright, config with `webServer` for backend + frontend
