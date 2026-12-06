@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, TestingModuleBuilder } from '@nestjs/testing';
 import { App } from 'supertest/types';
 import { AppModule } from '../../src/app.module';
@@ -8,13 +9,15 @@ export async function createTestApp(
   customize: (builder: TestingModuleBuilder) => TestingModuleBuilder = (
     builder,
   ) => builder,
+  beforeInit: (app: NestExpressApplication) => void = () => undefined,
 ): Promise<INestApplication<App>> {
   const moduleRef = await customize(
     Test.createTestingModule({ imports: [AppModule] }),
   ).compile();
 
-  const app = moduleRef.createNestApplication<INestApplication<App>>();
+  const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
+  beforeInit(app);
   await app.init();
-  return app;
+  return app as unknown as INestApplication<App>;
 }
