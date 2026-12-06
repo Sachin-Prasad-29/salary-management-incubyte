@@ -30,7 +30,8 @@ Built in one day with TDD. Deliberately not production-grade — omissions are d
 nvm use
 npm run install:all
 
-cp backend/.env.example backend/.env   # set DATABASE_PASSWORD
+cp backend/.env.example backend/.env   # set DATABASE_PASSWORD (or Neon values + DATABASE_SSL=true)
+cp backend/.env.test.example backend/.env.test # local Docker for integration tests
 cp frontend/.env.example frontend/.env # optional; defaults to /api
 
 npm run migration:run

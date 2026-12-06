@@ -161,3 +161,8 @@ Lightweight architecture decision records. Each entry: **context → decision �
 - **Context**: Reviewers need a single way to boot API + UI; packages stay independently runnable.
 - **Decision**: Root `package.json` adds `concurrently` and `npm run dev` (Nest `start:dev` + Vite). Companion scripts: `install:all`, `seed`, `migration:run`, `test`, `test:e2e`, `build`, `lint`. Backend and frontend keep their own `package.json`s (not a monorepo workspace).
 - **Trade-offs**: One more install at the root; avoids npm workspaces complexity for a two-package assessment repo.
+
+### D-27 — Hosted Postgres (Neon) for the app; tests stay on local Docker
+- **Context**: The app is being hosted, so the app database moves to Neon, which requires SSL. Integration tests truncate tables, so they must never reach the hosted database.
+- **Decision**: `DATABASE_SSL=true` turns on a verified SSL connection (`rejectUnauthorized: true`) in both the Nest config and the CLI `DataSource`. Only one Neon database (`neondb`) is used; migrations and seed run once via the direct (non-pooled) host. When `NODE_ENV=test`, `.env.test` is loaded before `.env`, so integration tests keep using the local Docker `salary_management_test`.
+- **Trade-offs**: One extra env file for developers (`.env.test`, from `.env.test.example`). Keeping separate host/user/password variables instead of a single `DATABASE_URL` avoids touching every caller, at the cost of copying values out of Neon's connection string by hand.
