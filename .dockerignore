@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+
+.git
+.cursor
+**/.cursor
+docs
+
+backend/test
+frontend/e2e
+frontend/playwright-report
+frontend/test-results
+frontend/playwright.config.ts

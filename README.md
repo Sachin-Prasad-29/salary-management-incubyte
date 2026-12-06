@@ -62,6 +62,56 @@ npm run dev
 
 Package-local scripts still work under `backend/` and `frontend/`.
 
+## Deploy to Cloud Run
+
+One container serves both the API (`/api`) and the built React app, so there is one URL and no CORS. The database is Neon (see D-27); migrations and seed are run once from your machine, never on container start.
+
+**Try the image locally first** (uses `backend/.env`):
+
+```bash
+npm run docker:build
+npm run docker:run          # http://localhost:8080
+```
+
+**One-time setup** (needs the [gcloud CLI](https://cloud.google.com/sdk/docs/install) and the Artifact Registry, Cloud Run and Secret Manager APIs enabled):
+
+```bash
+export PROJECT_ID=<your-gcp-project-id>
+export REGION=asia-southeast1          # same region as the Neon database (Singapore)
+export REPO=salary-management
+
+gcloud auth login
+gcloud config set project $PROJECT_ID
+gcloud artifacts repositories create $REPO --repository-format=docker --location=$REGION
+gcloud auth configure-docker $REGION-docker.pkg.dev
+
+# Database password as a secret, readable by Cloud Run's default service account
+printf '%s' '<neon-password>' | gcloud secrets create db-password --data-file=-
+PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)')
+gcloud secrets add-iam-policy-binding db-password \
+  --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
+  --role=roles/secretmanager.secretAccessor
+```
+
+**Every deploy:**
+
+```bash
+export IMAGE=$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/app:$(git rev-parse --short HEAD)
+
+docker build --platform linux/amd64 -t $IMAGE .
+docker push $IMAGE
+
+gcloud run deploy salary-management \
+  --image $IMAGE \
+  --region $REGION \
+  --allow-unauthenticated \
+  --memory 512Mi --cpu 1 --min-instances 0 --max-instances 2 \
+  --set-env-vars "DATABASE_HOST=<neon-pooler-host>,DATABASE_PORT=5432,DATABASE_USER=neondb_owner,DATABASE_NAME=neondb,DATABASE_SSL=true" \
+  --set-secrets "DATABASE_PASSWORD=db-password:latest"
+```
+
+Use Neon's **pooled** host (`…-pooler…`) on Cloud Run. Cloud Run sets `PORT`; the image already serves the frontend from `CLIENT_DIR=/app/client`. The app has no authentication, so anyone with the URL can edit data.
+
 ## Docs
 
 | Doc | Purpose |
